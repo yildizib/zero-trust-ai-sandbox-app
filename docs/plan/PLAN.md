@@ -17,7 +17,7 @@ From the brainstorm roadmap (K107). Scope per phase is the brainstorm's; this ta
 
 | Phase | Name | Scope (short) | Planning state | Epics |
 | --- | --- | --- | --- | --- |
-| 0 | Core | Vault, policy engine, proxy, audit log, filters, encrypted storage, two model adapters, thin end-to-end slice | epics defined, P0-01 broken down | P0-01 to P0-12 |
+| 0 | Core | Vault, policy engine, proxy, audit log, filters, encrypted storage, two model adapters, thin end-to-end slice | epics defined, P0-01 broken down | P0-01 to P0-13 |
 | 1 | Foundation | files, tasks, memory, local git, Storage/Artifacts, extractor, archive, search, stats, backup | epic titles only | P1-01 to P1-09 (titles) |
 | 2 | Developer | git-remote, github, search, web, SSH infra, `env` plugin (external, then managed Linux) | epic titles only | P2-01 to P2-06 (titles) |
 | 3 | Sub-agents | sub-sessions, quarantine reader | not started | - |
@@ -33,13 +33,24 @@ Each milestone is a set of epics with an observable outcome. Only the last one e
 
 | Milestone | Epics | Observable outcome |
 | --- | --- | --- |
-| M0 Trials closed | P0-01 | Every trial decision (A9, A11, A13, A14, A20, golden corpus design) is an ADR or an explicit no-decision note |
-| M1 Skeleton | P0-02, P0-03 | Workspace builds in CI (Rust and TS stages); dependency-direction check fails on a forbidden import; ports and registries exist |
-| M2 Secure core | P0-04 to P0-08 | Encrypted event log, vault, policy engine, pipeline with filters and audit, proxy and adapters pass their tier tests, each testable on its own |
-| M3 Thin slice | P0-09, P0-10 | A session runs end to end with a fake model and a fake plugin through all nine steps; telemetry is recorded |
-| **v0.1.0** | P0-11, P0-12 | UI skeleton with first-run and approval screen; adversarial suite baseline green; release per WORKFLOW section 5 |
+| M1 Skeleton | P0-02 | Workspace builds and is tested in CI (Rust and TS stages); the dependency-direction check fails on a forbidden import |
+| M2 Thin slice | P0-13, P0-03 | User message, model call, one tool call, policy decision, event record and display in the UI work end to end with a fake model and a fake plugin; the interfaces are then frozen on it |
+| M3 Secure core | P0-04, P0-01, P0-05, P0-06, P0-08, P0-07 | Encrypted event log, vault, policy engine, proxy with adapters, and the full nine-step pipeline replace the fakes; each passes its tier tests |
+| M4 Real session | P0-09, P0-10 | A session with a real model adapter runs on the real core; token and cache telemetry is recorded |
+| **v0.1.0** | P0-11, P0-12 | Full UI skeleton with first-run and approval screen; adversarial suite baseline green; release per WORKFLOW section 5 |
 
-No dates or estimates are set. Order inside M2 is flexible; all of it follows P0-03.
+No dates or estimates are set.
+
+**Execution order and why:**
+
+1. **P0-02** first: until it exists CI does not build or test any code.
+2. **P0-13** before **P0-03**: K130 requires the thin slice first and interfaces frozen on top of it. The slice uses fakes only, so it needs no real secret and no network, and nothing in it is shipped before the real core replaces the fakes.
+3. **P0-04**: the base for everything that persists.
+4. **P0-01** remaining trials (A20 and the cryptography half of A14), then **P0-05**: these decisions gate the vault, not the work before it.
+5. **P0-06**, then **P0-08** (takes credentials from the vault through `AuthInjector`), then **P0-07** (combines vault, policy and proxy into the nine steps).
+6. **P0-09** (golden corpus first; A23 and A24 are measured against a real adapter), **P0-10**, **P0-11**, **P0-12**.
+
+The brainstorm lists all trials as "before starting". Those that do not gate Phase 0 (A9, A11, A13, SSH half of A14) run instead as the first sub-task of the epic that needs them, so their results are current when used.
 
 ## 4. Planning rules
 
@@ -54,7 +65,7 @@ No dates or estimates are set. Order inside M2 is flexible; all of it follows P0
   - Issue and PR titles start with the plan ID: `[P0-03.2] Title`.
 - **Status model** (docs record merged reality only; in-flight state lives in GitHub):
   - Epic row: `todo` (no sub-task merged), `in-progress` (at least one merged), `done` (all sub-tasks merged or dropped, including the final **Epic acceptance** sub-task), `dropped`.
-  - There is no `blocked` status. Blockers go into the **Blocked by** column (A-numbers, ADRs, other IDs). An epic whose design depends on an open decision (A-number) is not started until a `Proposed` ADR is accepted.
+  - There is no `blocked` status. Blockers go into the **Blocked by** column (A-numbers, ADRs, other IDs). An epic whose design depends on an open decision (A-number) is not started until a `Proposed` ADR is accepted. Exception: the trial that answers the question may be the epic's first sub-task; nothing else in that epic starts before the ADR is accepted.
   - Sub-task: `[ ]` open, `[x]` merged, `[~]` dropped.
   - `plan-check` enforces consistency between row status and sub-task marks; `plan-report` verifies the marks against GitHub and git history (merged PR, merge commit, closed issue, green CI) and writes a local HTML report (WORKFLOW 1.1).
 - **Risk tier per sub-task** (QA-STANDARDS section 2). The epic row shows the highest tier among its sub-tasks.
@@ -66,12 +77,12 @@ No dates or estimates are set. Order inside M2 is flexible; all of it follows P0
 
 | Risk | Source | Mitigation |
 | --- | --- | --- |
-| Secure Enclave and biometrics may not work with the project's own certificate (A20) | brainstorm | Trial P0-01.2 first; fall back to a weaker key protection with an ADR and a clear UI statement |
-| Tiny model quality, speed or license (A9) | brainstorm | Trial P0-01.3; Phase 1 memory depends on it, Phase 0 does not |
-| Pure-Rust git and SSH maturity (A13, A14) | brainstorm | Trial P0-01.4; recorded exception under ADR 0005 if needed |
+| Secure Enclave and biometrics may not work with the project's own certificate (A20) | brainstorm | Trial P0-01.2 before P0-05; the key protector stays behind an interface; fall back to a weaker key protection with an ADR and a clear UI statement |
+| Tiny model quality, speed or license (A9) | brainstorm | Trial as the first sub-task of P1-03; Phase 0 does not depend on it |
+| Pure-Rust git and SSH maturity (A13, A14) | brainstorm | Trials as the first sub-task of P1-04 (git) and P2-03 (SSH); recorded exception under ADR 0005 if needed |
 | Managed sandbox technology and network handling (A5, A16) | brainstorm | Decided before Phase 2 epics P2-04 and P2-05 start |
 | Legal review before distribution (A19) | brainstorm | Distribution track, before the first outside user |
-| Phase 0 is large for a single agent working sequentially (proposal) | planning | Small PRs, trials first, milestones as checkpoints, scope kept to the brainstorm list |
+| Phase 0 is large for a single agent working sequentially (proposal) | planning | Small PRs, thin slice early, milestones as checkpoints, scope kept to the brainstorm list |
 | Security-critical code written by an AI (proposal) | planning | T-Sec rules in QA-STANDARDS, merge hold on T-Sec code, adversarial tests, maintainer review of every T-Sec diff |
 
 ## 6. Open decisions that gate planning
@@ -81,10 +92,13 @@ See brainstorm part 5 (A4–A26). Decide or schedule trials before the epics tha
 | A-number | Topic | Decided or tried in | Needed by |
 | --- | --- | --- | --- |
 | A20 | Secure Enclave, signing and hardware protection | P0-01.2 | P0-05 |
-| A9 | Tiny model selection | P0-01.3 | P1-03 (Phase 1) |
-| A13, A14 | Git, SSH and crypto libraries | P0-01.4 | P2-01, P2-03 |
-| A11 | Document extractor libraries | P0-01.5 | P1-06 |
-| A21, A23, A24 | Token phases, thresholds, thinking blocks and cache | P0-01.6, measured in P0-09 and P0-10 | P0-09, P0-10 |
+| A9 | Tiny model selection | P1-03, first sub-task | P1-03 |
+| A14 (crypto) | Cryptography and TLS libraries | P0-01.8 | P0-05, P0-08 |
+| A13 | Git library | P1-04, first sub-task | P1-04, P2-01 |
+| A14 (SSH) | SSH library | P2-03, first sub-task | P2-03 |
+| A11 | Document extractor libraries | P1-06, first sub-task | P1-06 |
+| A21 | Placement of the token phases | maintainer, before P0-09 | P0-09 |
+| A23, A24 | Thresholds, thinking blocks and cache | measured inside P0-09 and P0-10 | P0-10 |
 | A25 | Subscription model access | stays off; API key path only | P0-08 |
 | A10 | Application name | before P0-11 (maintainer) | P0-11 |
 | A5, A16, A17, A18 | Managed sandbox, network, image, limits | before Phase 2 | P2-04, P2-05 |
@@ -99,3 +113,4 @@ See brainstorm part 5 (A4–A26). Decide or schedule trials before the epics tha
 | 2026-12-18 | Skeleton created |
 | 2026-12-18 | Planning model hardened: no merge SHA, derived status, ID rules, plan-check |
 | 2026-12-18 | Phase 0 planned: goal, scope, milestones, risks, A-number mapping, epics P0-01 to P0-12, Phase 1 and 2 title rows, P0-01 broken down (maintainer decisions: first target is the end of Phase 0, trials first) |
+| 2026-12-18 | Phase 0 reordered: P0-02 first, new P0-13 thin slice before the interfaces (K130), missing dependencies added, trials that do not gate Phase 0 (A9, A11, A13, SSH half of A14) and the golden corpus moved to the epics that need them, P0-01.8 added (replaces the "trials first" decision) |
