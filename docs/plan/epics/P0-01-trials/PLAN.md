@@ -3,7 +3,7 @@
 - Phase: 0  ·  Highest tier: T-Sec (tier is set per sub-task)
 - Epic issue: #6 (tracking only, no branch)  ·  Status: in-progress
 - Depends on: none  ·  Blocked by: none
-- Related: brainstorm part 4 ("trials before starting") and part 5 (A14, A20), ADR 0001, 0002, 0005
+- Related: brainstorm part 4 ("trials before starting"), part 5 (A14, A20) and 3.7, ADR 0001, 0002, 0005
 
 ## Goal
 
@@ -14,7 +14,8 @@ After this epic the open decisions that gate the Phase 0 vault and proxy are ans
 In scope:
 - Rust warm-up with a throwaway vault and policy-decision prototype (outside the Cargo workspace, in `spikes/`).
 - A20: Secure Enclave and biometric Keychain with the project's own certificate.
-- A14, cryptography half: cryptography and TLS libraries for the vault and the proxy.
+- A14, cryptography half: cryptography and TLS libraries for the vault and the proxy (incl. the SQLCipher build).
+- Plugin process isolation on macOS: no network and a restricted file view at OS level, with the project's own certificate (brainstorm 2.11, 3.7); gates P0-15.
 
 Out of scope:
 - Production code, the Cargo workspace and CI stages (P0-02).
@@ -29,7 +30,7 @@ Out of scope:
 ## Acceptance criteria
 
 - [ ] Each trial has measured results in EVIDENCE.md (what was run, what was measured, what it means).
-- [ ] Each of A20 and A14 (crypto part) is an accepted or rejected ADR, or an explicit written no-decision with the reason.
+- [ ] Each of A20, A14 (crypto part) and plugin isolation is an accepted or rejected ADR, or an explicit written no-decision with the reason.
 - [ ] No spike code remains in `develop` except what the maintainer explicitly archives.
 - [ ] `scripts/plan-report.sh` shows no FAIL for this epic.
 

@@ -17,7 +17,7 @@ From the brainstorm roadmap (K107). Scope per phase is the brainstorm's; this ta
 
 | Phase | Name | Scope (short) | Planning state | Epics |
 | --- | --- | --- | --- | --- |
-| 0 | Core | Vault, policy engine, proxy, audit log, filters, encrypted storage, two model adapters, thin end-to-end slice | epics defined, P0-01 broken down | P0-01 to P0-13 |
+| 0 | Core | Vault, policy engine, proxy, audit log, filters, encrypted storage, two model adapters, plugin host, thin end-to-end slice | epics defined, P0-01 broken down | P0-01 to P0-15 |
 | 1 | Foundation | files, tasks, memory, local git, Storage/Artifacts, extractor, archive, search, stats, backup | epic titles only | P1-01 to P1-09 (titles) |
 | 2 | Developer | git-remote, github, search, web, SSH infra, `env` plugin (external, then managed Linux) | epic titles only | P2-01 to P2-06 (titles) |
 | 3 | Sub-agents | sub-sessions, quarantine reader | not started | - |
@@ -33,24 +33,28 @@ Each milestone is a set of epics with an observable outcome. Only the last one e
 
 | Milestone | Epics | Observable outcome |
 | --- | --- | --- |
-| M1 Skeleton | P0-02 | Workspace builds and is tested in CI (Rust and TS stages); the dependency-direction check fails on a forbidden import |
-| M2 Thin slice | P0-13, P0-03 | User message, model call, one tool call, policy decision, event record and display in the UI work end to end with a fake model and a fake plugin; the interfaces are then frozen on it |
-| M3 Secure core | P0-04, P0-01, P0-05, P0-06, P0-08, P0-07 | Encrypted event log, vault, policy engine, proxy with adapters, and the full nine-step pipeline replace the fakes; each passes its tier tests |
-| M4 Real session | P0-09, P0-10 | A session with a real model adapter runs on the real core; token and cache telemetry is recorded |
-| **v0.1.0** | P0-11, P0-12 | Full UI skeleton with first-run and approval screen; adversarial suite baseline green; release per WORKFLOW section 5 |
+| M1 Skeleton | P0-02, P0-01 | Workspace builds and is tested in CI (Rust and TS stages); the dependency-direction check fails on a forbidden import; A14 (crypto), A20 and plugin isolation are decided as ADRs |
+| M2 Thin slice | P0-13, P0-03 | User message, model call, one tool call, policy decision, event record and display in the UI work end to end with a fake model and a fake plugin; the common contracts are then frozen on it |
+| M3 Secure foundation | P0-05, P0-04, P0-14, P0-08 | Vault, encrypted event log with audit log, filters and the single-egress proxy with the real model adapters; nothing reaches a provider unfiltered |
+| M4 Safe chat | P0-09, P0-10 | A session with a real model adapter runs on the real core in chat mode (tools off, K37); token and cache telemetry is recorded; A23 and A24 measured |
+| **v0.1.0** | P0-06, P0-15, P0-07, P0-11, P0-12 | Policy engine, plugin host and the nine-step pipeline replace the fakes; full UI skeleton with first-run and approval window; adversarial suite baseline green; release per WORKFLOW section 5 |
 
 No dates or estimates are set.
 
 **Execution order and why:**
 
-1. **P0-02** first: until it exists CI does not build or test any code.
-2. **P0-13** before **P0-03**: K130 requires the thin slice first and interfaces frozen on top of it. The slice uses fakes only, so it needs no real secret and no network, and nothing in it is shipped before the real core replaces the fakes.
-3. **P0-04**: the base for everything that persists.
-4. **P0-01** remaining trials (A20 and the cryptography half of A14), then **P0-05**: these decisions gate the vault, not the work before it.
-5. **P0-06**, then **P0-08** (takes credentials from the vault through `AuthInjector`), then **P0-07** (combines vault, policy and proxy into the nine steps).
-6. **P0-09** (golden corpus first; A23 and A24 are measured against a real adapter), **P0-10**, **P0-11**, **P0-12**.
+1. **P0-02**: until it exists CI does not build or test any code.
+2. **P0-01** (remaining trials: A14 crypto, A20, plugin isolation): they need the maintainer at the machine and may change the design (a missing Apple developer identity takes days), so they start early. They gate the vault and the plugin host, not the work before them.
+3. **P0-13** then **P0-03**: K130 requires the thin slice first, then the contracts frozen on it. The slice uses fakes only (no secrets, no network). Only the common base (ids, event envelope, reserved places K108, registries, hooks) is frozen at P0-03; each module's own interface is frozen in its epic.
+4. **P0-05** (vault) before **P0-04** (storage): the vault unwraps the project database keys (3.6). Only the hardware step waits for A20.
+5. **P0-04** includes the audit log: an action must not run if its audit record cannot be written (K134), and everything after writes to it.
+6. **P0-14** (filters) before **P0-08**: content must be masked before it reaches the event log or any provider (K118).
+7. **P0-08**, **P0-09**, **P0-10**: real adapters, then the context builder (prefix layout cannot change later without breaking cache and replay), then the session in chat mode. Milestone: safe chat with a real model.
+8. **P0-06**, **P0-15**, **P0-07**: policy engine, plugin host and the nine-step pipeline turn on tools. **P0-11** and **P0-12** close the phase.
 
 The brainstorm lists all trials as "before starting". Those that do not gate Phase 0 (A9, A11, A13, SSH half of A14) run instead as the first sub-task of the epic that needs them, so their results are current when used.
+
+Phase 1 and 2 rows are also listed in intended order (title level, rolling wave): the output contract first, the inner git before files (K136), backup early because real conversations exist after `v0.1.0`, SSH before the external environment. P1-09 is split when Phase 1 is broken down (new IDs, none reused).
 
 ## 4. Planning rules
 
@@ -77,6 +81,7 @@ The brainstorm lists all trials as "before starting". Those that do not gate Pha
 
 | Risk | Source | Mitigation |
 | --- | --- | --- |
+| Plugin process isolation on macOS may need signing or a deprecated interface (3.7) | planning (proposal) | Trial P0-01.9 before P0-15; ADR with a fallback and its effect on invariant 4 |
 | Secure Enclave and biometrics may not work with the project's own certificate (A20) | brainstorm | Trial P0-01.2 before P0-05; the key protector stays behind an interface; fall back to a weaker key protection with an ADR and a clear UI statement |
 | Tiny model quality, speed or license (A9) | brainstorm | Trial as the first sub-task of P1-03; Phase 0 does not depend on it |
 | Pure-Rust git and SSH maturity (A13, A14) | brainstorm | Trials as the first sub-task of P1-04 (git) and P2-03 (SSH); recorded exception under ADR 0005 if needed |
@@ -91,20 +96,23 @@ See brainstorm part 5 (A4–A26). Decide or schedule trials before the epics tha
 
 | A-number | Topic | Decided or tried in | Needed by |
 | --- | --- | --- | --- |
-| A20 | Secure Enclave, signing and hardware protection | P0-01.2 | P0-05 |
+| A20 | Secure Enclave, signing and hardware protection | P0-01.2 | P0-05 (hardware step only) |
+| Plugin isolation | OS-level network and file restriction for plugin processes | P0-01.9 | P0-15 |
 | A9 | Tiny model selection | P1-03, first sub-task | P1-03 |
 | A14 (crypto) | Cryptography and TLS libraries | P0-01.8 | P0-05, P0-08 |
 | A13 | Git library | P1-04, first sub-task | P1-04, P2-01 |
 | A14 (SSH) | SSH library | P2-03, first sub-task | P2-03 |
 | A11 | Document extractor libraries | P1-06, first sub-task | P1-06 |
 | A21 | Placement of the token phases | maintainer, before P0-09 | P0-09 |
-| A23, A24 | Thresholds, thinking blocks and cache | measured inside P0-09 and P0-10 | P0-10 |
+| A8 | Outbox time | maintainer, before P0-07 | P0-07 |
+| A7 | Tainted source list | maintainer, before Phase 1 | P1-09 |
+| A23, A24 | Thresholds, thinking blocks and cache | measured with a real adapter inside P0-09 and P0-10 | P0-10 |
 | A25 | Subscription model access | stays off; API key path only | P0-08 |
-| A10 | Application name | before P0-11 (maintainer) | P0-11 |
+| A10 | Application name | provisional identifier before P0-05 (Keychain entries are bound to the app identity), final name before P0-11 (maintainer) | P0-05, P0-11 |
 | A5, A16, A17, A18 | Managed sandbox, network, image, limits | before Phase 2 | P2-04, P2-05 |
 | A15 | Search service | before Phase 2 | P2-02 |
 | A19 | Legal review | distribution track | first outside distribution |
-| A4, A6, A7, A8, A12, A22, A26 | Merge UX, author email, tainted source list, outbox time, PDF viewer, closing-call thresholds, environment agent | scheduled when their epic starts | later epics |
+| A4, A6, A12, A22, A26 | Merge UX, author email, PDF viewer, closing-call thresholds, environment agent | scheduled when their epic starts | later epics |
 
 ## 7. Change log of this plan
 
@@ -114,3 +122,4 @@ See brainstorm part 5 (A4–A26). Decide or schedule trials before the epics tha
 | 2026-12-18 | Planning model hardened: no merge SHA, derived status, ID rules, plan-check |
 | 2026-12-18 | Phase 0 planned: goal, scope, milestones, risks, A-number mapping, epics P0-01 to P0-12, Phase 1 and 2 title rows, P0-01 broken down (maintainer decisions: first target is the end of Phase 0, trials first) |
 | 2026-12-18 | Phase 0 reordered: P0-02 first, new P0-13 thin slice before the interfaces (K130), missing dependencies added, trials that do not gate Phase 0 (A9, A11, A13, SSH half of A14) and the golden corpus moved to the epics that need them, P0-01.8 added (replaces the "trials first" decision) |
+| 2026-12-18 | Phase 0 order reviewed against the full brainstorm: vault before storage, audit log with storage, filters before adapters, plugin host and isolation trial added (P0-15, P0-01.9), filters split out (P0-14), chat mode before tools, Phase 1 and 2 rows ordered, A7, A8, A10 timing fixed |
