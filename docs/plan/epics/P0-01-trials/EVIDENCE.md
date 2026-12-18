@@ -21,7 +21,7 @@ Each section heading must start with the sub-task ID, exactly as in TASKS.md (ch
   - `cargo-audit` and `cargo-deny` are not installed locally; P0-02 must provide them for CI (ADR 0005).
   - Workspace-style lints in the spike (`forbid(unsafe_code)`, deny unused, clippy `all` + `pedantic`) worked without friction; `unwrap`/`expect`/`panic` denied outside tests only needed `cfg_attr(not(test), ...)`.
 - **Deviations from plan:** none.
-- **Follow-ups:** keep-or-delete decision for the spike code is taken in P0-01.7 (recommendation: delete after the ideas are in P0-03 to P0-06; nothing here is production code).
+- **Follow-ups:** decided in P0-01.7: the spike code is deleted (the lessons above stay here; code recoverable from git history).
 
 ## P0-01.2 A20: Secure Enclave and biometric Keychain with own certificate
 
@@ -103,3 +103,22 @@ Each section heading must start with the sub-task ID, exactly as in TASKS.md (ch
 - **Security notes:** invariant 4 (commands only in work environments) and invariant 3 (single egress) are the ones concerned: a plugin that can open sockets would bypass the proxy. Under B to E2 it cannot, measured on loopback only; an external address was deliberately not contacted. All values synthetic.
 - **Deviations from plan:** none. ADR 0010 accepted by the maintainer in the PR review.
 - **Follow-ups:** decision in ADR 0010; P0-15 builds the helper launcher on the chosen mechanism; a trial on Linux and Windows before those platforms are supported.
+
+## P0-01.7 Epic acceptance
+
+- **Issue / PR:** #24 / #62  ·  **Date:** 2026-12-19  ·  **Author:** AI-claude-sonnet-5-5
+- **Summary:** All four trials are recorded and the throwaway code is removed. Maintainer decision (in chat): delete the spikes; nothing is archived.
+- **Decisions recorded:**
+
+| Trial | Sub-task | Result | Record |
+| --- | --- | --- | --- |
+| Rust warm-up, vault and policy prototype | P0-01.1 (PR #26) | lessons for P0-03 to P0-06 | EVIDENCE only, no ADR (no architecture change) |
+| A20 Secure Enclave and biometric Keychain | P0-01.2 (PR #59) | works with limits | ADR 0008, Accepted |
+| A14 crypto, TLS, SQLCipher build | P0-01.8 (PR #60) | choices with recorded exceptions | ADR 0009, Accepted |
+| Plugin process isolation on macOS | P0-01.9 (PR #61) | works | ADR 0010, Accepted |
+
+  Dropped sub-tasks (reasons on their lines in TASKS.md): .3 to .6 (moved to P1-03, P1-04, P1-06, P0-09 and P2-03).
+- **Spikes removed:** `spikes/vault-policy`, `spikes/secure-enclave`, `spikes/crypto-libs`, `spikes/plugin-isolation`. They stay recoverable from git history: each was added by the merge commit of its PR (#26, #59, #60, #61); `git show <merge commit>:spikes/<name>/` prints the files.
+- **Verification:** `scripts/plan-report.sh`: `OK: 0 FAIL, 0 WARN, 30 epic(s), 30 sub-task(s)` (run before this change; re-run after merge). `scripts/plan-check.sh` ok. No `spikes/` reference remains outside EVIDENCE and the P0-02 notes.
+- **Open items carried to later epics** (not P0-01 gaps): Apple developer membership and a re-run of the A20 trial with a provisioning profile before first distribution (ADR 0008); Linux/Windows build and OpenSSL backend decision in P0-02.6 (ADR 0009); plugin launcher with the isolation tests in P0-15 and Linux/Windows isolation trials before those platforms (ADR 0010); `ZT Spike Dev` certificate on the maintainer's keychain and the empty app container left by the signed run can be removed by the maintainer.
+- **Deviations from plan:** none.

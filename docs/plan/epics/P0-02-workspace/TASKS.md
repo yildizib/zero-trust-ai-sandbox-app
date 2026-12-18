@@ -8,7 +8,7 @@ Line format (checked by `scripts/plan-check.sh`):
 `- [ ] **<ID>.<n>** Title — <Tier> — issue #<n> — PR #<n> — deps: <IDs or none>`
 
 - [ ] **P0-02.1** Cargo workspace, toolchain and lint baseline — T-Core — issue #35 — PR - — deps: none
-  - acceptance: fmt, clippy and tests run via check.sh on a minimal member; unsafe forbidden; spikes excluded; CODING proposals confirmed
+  - acceptance: fmt, clippy and tests run via check.sh on a minimal member; unsafe forbidden; a `spikes/` directory, if any, excluded; CODING proposals confirmed
   - tests: smoke test; check.sh shows the Rust stages running
 - [ ] **P0-02.2** Module map: packages and their single tasks — T-Core — issue #36 — PR - — deps: P0-02.1
   - acceptance: skeletons for types, ports, vault, policy, filter, proxy, app; module map document covers the whole brainstorm package table

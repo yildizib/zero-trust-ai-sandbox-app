@@ -23,5 +23,5 @@ Line format (checked by `scripts/plan-check.sh`):
   - acceptance: findings and recommendation recorded (incl. whether SQLCipher builds with the chosen crypto library); ADR drafted incl. need for a recorded exception
 - [x] **P0-01.9** Plugin process isolation on macOS (no network, restricted file view) — T-Sec — issue #33 — PR #61 — deps: none
   - acceptance: what works with the project's own certificate and what does not, measured; ADR drafted for the isolation mechanism incl. fallback and its effect on invariant 4
-- [ ] **P0-01.7** Epic acceptance: trials recorded as ADRs — T-Docs — issue #24 — PR - — deps: all above
+- [x] **P0-01.7** Epic acceptance: trials recorded as ADRs — T-Docs — issue #24 — PR #62 — deps: all above
   - acceptance: ADRs or no-decision notes for A20, A14 (crypto part) and plugin isolation; spikes removed or archived; plan-report summary quoted; epic row set to done; this PR closes the epic issue

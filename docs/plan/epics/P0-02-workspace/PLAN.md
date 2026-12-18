@@ -27,7 +27,7 @@ Out of scope:
 
 - The dependency check is a test (reads `cargo metadata`), not a script, so it runs in `cargo test --workspace` locally and in CI without touching `scripts/` or `.github/`.
 - Rules are data in one file: allowed edges, the deny list of network and TLS client crates (allowed only in `proxy`), and the "only `app` wires concrete modules" rule.
-- `spikes/` stays outside the workspace (`exclude`); the throwaway prototype keeps its own manifest.
+- `spikes/` stays outside the workspace (`exclude`) if a throwaway trial is ever added again; the P0-01 spikes are deleted (recoverable from git history, see P0-01 EVIDENCE).
 - Crate names carry the `zt-` prefix (CODING 2.1, proposal confirmed or changed in P0-02.1).
 - Changes to `.github/` (P0-02.6) are on the merge-hold list: the maintainer reviews that diff.
 - No ADR is expected; if a rule has to bend, write one.
