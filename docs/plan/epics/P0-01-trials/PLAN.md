@@ -1,7 +1,7 @@
 # P0-01 Trials: close open decisions before building
 
 - Phase: 0  ·  Highest tier: T-Sec (tier is set per sub-task)
-- Epic issue: #6 (tracking only, no branch)  ·  Status: todo
+- Epic issue: #6 (tracking only, no branch)  ·  Status: in-progress
 - Depends on: none  ·  Blocked by: none
 - Related: brainstorm part 4 ("trials before starting") and part 5 (A9, A11, A13, A14, A20, A21, A23, A24), ADR 0001, 0002, 0005
 

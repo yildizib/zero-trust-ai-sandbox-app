@@ -7,7 +7,7 @@ Single place for sub-task state. Marks: `[ ]` open · `[x]` merged into `develop
 Line format (checked by `scripts/plan-check.sh`):
 `- [ ] **<ID>.<n>** Title — <Tier> — issue #<n> — PR #<n> — deps: <IDs or none>`
 
-- [ ] **P0-01.1** Rust warm-up and vault/policy core prototype — T-Core — issue #18 — PR - — deps: none
+- [x] **P0-01.1** Rust warm-up and vault/policy core prototype — T-Core — issue #18 — PR #26 — deps: none
   - acceptance: prototype runs with tests; lessons recorded; keep-or-delete decision noted
 - [ ] **P0-01.2** A20: Secure Enclave and biometric Keychain with own certificate — T-Sec — issue #19 — PR - — deps: none
   - acceptance: result and exact conditions recorded; ADR drafted for vault key protection
