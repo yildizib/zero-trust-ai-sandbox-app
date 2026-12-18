@@ -1,0 +1,10 @@
+[package]
+name = "sqlcipher-tc"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rusqlite = { version = "0.44", features = ["bundled-sqlcipher"] }
+
+[workspace]

@@ -46,3 +46,25 @@ Each section heading must start with the sub-task ID, exactly as in TASKS.md (ch
 - **Security notes:** invariant 1 (model never sees secrets) is not affected by the trial. Honest limits of the result: (1) the Developer ID plus provisioning-profile route that would allow a persistent Secure Enclave key was **not tested**, no Apple developer membership exists; (2) a `LocalAuthentication` Touch ID gate in front of a software-held key was **not tested**; (3) the "no isolation" finding for the legacy keychain was seen once on one machine without a visible prompt, and a hidden prompt cannot be excluded.
 - **Deviations from plan:** none. ADR 0008 accepted by the maintainer in the PR review.
 - **Follow-ups:** decision on the vault device slot (ADR 0008); a short trial of the profile route after the membership exists (before first distribution, K96).
+
+## P0-01.8 A14: crypto and TLS libraries (incl. SQLCipher build)
+
+- **Issue / PR:** #29 / #PR  ·  **Date:** 2026-12-18  ·  **Author:** AI-claude-sonnet-5-5
+- **Summary:** Throwaway spikes `spikes/crypto-libs/` (five tiny crates, each outside any workspace) built each candidate stack and counted what ends up in the dependency tree: packages, files of C/assembly source, licenses. Machine: Apple Silicon, macOS 27.2.1, toolchain 1.97.1. Only the build side was measured (see limits).
+- **Results (cold build, dev profile, `measure.py` over `cargo metadata`):**
+
+| Stack | Packages | C/asm source files | Build time | Notes |
+| --- | --- | --- | --- | --- |
+| Vault primitives: RustCrypto `chacha20poly1305` 0.11, `aes-gcm` 0.11, `argon2` 0.6, `ed25519-dalek` 3, `hmac` 0.13, `sha2` 0.11 | 48 | **0** | 3.8 s | all pure Rust. One transitive crate is licensed `MIT OR Apache-2.0 OR LGPL-2.1-or-later` (a choice, so Apache/MIT applies) |
+| TLS: `rustls` 0.23 with `ring` 0.17.14 | 65 | 147 (`ring` 145, `cc` 2) | 7.6 s | ISC/MIT-style licenses |
+| TLS: `rustls` 0.23 with `aws-lc-rs` 1.20 | 34 | **1824** (`aws-lc-sys` 1677 + ring leftovers in the metadata) | 13.0 s | needs C toolchain; `cargo tree` shows `aws-lc-sys`, no `ring` |
+| TLS: `rustls` 0.23 with `rustls-rustcrypto` 0.1.0-pre.0 | 96 | 0 in the built tree (`cargo tree` shows no `ring`; `cargo metadata` over-counts) | 10.4 s | provider is a **pre-release**, not a stable version |
+| SQLCipher via `rusqlite` 0.44 `bundled-sqlcipher` (built-in libtomcrypt) | 24 | 413 (SQLCipher source) | 3.8 s | no OpenSSL |
+| SQLCipher via `bundled-sqlcipher-vendored-openssl` | 27 | 1474 (OpenSSL) + 413 | 38.4 s | OpenSSL 3.6 built from vendored source |
+
+  Note: `cargo metadata` lists every package in the lock file, including ones not built on this target, so the C/asm counts for the TLS rows are upper bounds; `cargo tree` was used to confirm which crypto backend is really built.
+- **SQLCipher roundtrip (both builds, synthetic data):** `cipher_version` 4.21.0 community; plaintext marker not visible in the file; file does not start with the SQLite header; a wrong key cannot read; the right key can. Temp file removed.
+- **Verification:** all five crates build; the SQLCipher program runs as above. `scripts/check.sh` at the repository root does not cover spikes (no root `Cargo.toml`). No `unsafe` in the spikes' own code.
+- **Security notes:** invariant 1 unaffected. **Not measured and must not be read as a result:** audit status of each library, security advisories, runtime performance, a real TLS handshake with each provider, Windows and Linux builds (the TLS choice changes the C toolchain needed there), and whether libtomcrypt is an acceptable SQLCipher crypto provider compared to OpenSSL. The facts above come from the build; maintenance and audit claims need a check before the ADR is accepted.
+- **Deviations from plan:** none.
+- **Follow-ups:** ADR 0009 is drafted as `Proposed`; the SSH half of A14 stays in P2-03. Re-check on Windows/Linux in P0-02.6 (CI).
