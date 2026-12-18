@@ -38,10 +38,11 @@ step "Plan consistency"
 run scripts/plan-check.sh
 
 # Privacy scan on staged changes (docs/SECURITY.md: private data rules)
-step "Privacy scan (staged diff)"
-if git diff --cached -U0 | grep -E '^\+' | grep -vE '^\+\+\+' \
+# Locally the staged diff is scanned; CI sets PRIVACY_SCAN_RANGE (e.g. origin/develop...HEAD) to scan the PR diff.
+step "Privacy scan (${PRIVACY_SCAN_RANGE:-staged diff})"
+if { if [ -n "${PRIVACY_SCAN_RANGE:-}" ]; then git diff -U0 "$PRIVACY_SCAN_RANGE"; else git diff --cached -U0; fi; } | grep -E '^\+' | grep -vE '^\+\+\+' \
    | grep -nE '(/Users/[A-Za-z0-9._-]+|/home/[A-Za-z0-9._-]+|C:\\Users\\|BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|icloud)\.com)'; then
-  echo "FAILED: possible private data in staged changes (see lines above)" >&2; fail=1
+  echo "FAILED: possible private data in the scanned changes (see lines above)" >&2; fail=1
 else
   echo "ok"
 fi
