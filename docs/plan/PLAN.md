@@ -1,15 +1,15 @@
 # Project Plan
 
-> Status: **skeleton, to be completed in the planning session.** Sections marked `TBD` are filled together with the maintainer. Do not invent dates, estimates or scope that are not agreed.
+> Status: **Phase 0 planned (epic level, first epic broken down); Phases 1 and 2 are titles only.** Items marked (proposal) await the maintainer's confirmation in review. Do not invent dates, estimates or scope that are not agreed.
 
 Related: [TASKS.md](TASKS.md) (epic table), [../architecture/](../architecture/README.md), [../WORKFLOW.md](../WORKFLOW.md), [../QA-STANDARDS.md](../QA-STANDARDS.md), brainstorm [roadmap](../brainstorm/zero_trust_ai_sandbox.md) (part 4) and open decisions (part 5).
 
 ## 1. Goal and scope
 
-- **Goal:** TBD (one paragraph: what the first usable version is for whom).
+- **Goal:** the first usable version is the end of Phase 0 (release `v0.1.0`): a macOS desktop app in which a chat session with a model adapter (fake or real) runs every tool call through the nine-step pipeline (schema validation, scope, policy, credential injection by the vault, execution through the single proxy, output filtering, audit) with a fake plugin, stored in the encrypted event log, with the UI on top in Turkish and English. It proves the security architecture end to end; real plugins start in Phase 1.
 - **First target:** macOS desktop; Windows and Linux later (K12). No full mobile client (K9).
-- **In scope for the first release:** TBD
-- **Out of scope:** TBD
+- **In scope for the first release (`v0.1.0`):** the Phase 0 list of the brainstorm (part 4): vault, policy engine, proxy, audit log, filters and detectors, encrypted event log, two model adapters (OpenAI-compatible and Anthropic, Ollama for local), instruction layers, the thin end-to-end slice, module map with ports and dependency check, registries and lifecycle hooks, context builder skeleton with token telemetry and thresholds, UI skeleton (TR/EN), first-run setup, notifications.
+- **Out of scope for `v0.1.0`:** real plugins (Phase 1 onward), sub-agents, connections (mail, social, drive, production SSH), scheduled jobs, mobile companion, OAuth or subscription model paths (A25 stays off; API key path only), Windows and Linux releases, distribution readiness (signing, notarization, updater, legal review).
 
 ## 2. Phases
 
@@ -17,19 +17,29 @@ From the brainstorm roadmap (K107). Scope per phase is the brainstorm's; this ta
 
 | Phase | Name | Scope (short) | Planning state | Epics |
 | --- | --- | --- | --- | --- |
-| 0 | Core | Vault, policy engine, proxy, audit log, filters, encrypted storage, two model adapters, thin end-to-end slice | to be broken down first | TBD |
-| 1 | Foundation | files, tasks, memory, local git, Storage/Artifacts, extractor, archive, search, stats, backup | epic titles only | TBD |
-| 2 | Developer | git-remote, github, search, web, SSH infra, `env` plugin (external, then managed Linux) | epic titles only | TBD |
-| 3 | Sub-agents | sub-sessions, quarantine reader | not started | TBD |
-| 4 | Connections | ssh (production), mail, social, drive | not started | TBD |
-| 5 | Scheduled jobs | triggers, unattended runs, pending-approvals inbox | not started | TBD |
-| 6 | Mobile companion | notifications, remote approval | not started | TBD |
+| 0 | Core | Vault, policy engine, proxy, audit log, filters, encrypted storage, two model adapters, thin end-to-end slice | epics defined, P0-01 broken down | P0-01 to P0-12 |
+| 1 | Foundation | files, tasks, memory, local git, Storage/Artifacts, extractor, archive, search, stats, backup | epic titles only | P1-01 to P1-09 (titles) |
+| 2 | Developer | git-remote, github, search, web, SSH infra, `env` plugin (external, then managed Linux) | epic titles only | P2-01 to P2-06 (titles) |
+| 3 | Sub-agents | sub-sessions, quarantine reader | not started | - |
+| 4 | Connections | ssh (production), mail, social, drive | not started | - |
+| 5 | Scheduled jobs | triggers, unattended runs, pending-approvals inbox | not started | - |
+| 6 | Mobile companion | notifications, remote approval | not started | - |
 
 Parallel tracks (K107): distribution readiness (signing, notarization, updater, legal review, independent audit) and platform expansion (Windows, Linux).
 
 ## 3. Milestones
 
-TBD. Each milestone is a set of epics with an observable outcome (for example "thin slice runs end to end with fake model and fake plugin"). A plan milestone ends with a release: the GitHub milestone carries the release version (`v0.x.0`), and epics are assigned to it.
+Each milestone is a set of epics with an observable outcome. Only the last one ends with a release (the GitHub milestone `v0.1.0` carries its epics); the earlier ones are checkpoints (proposal).
+
+| Milestone | Epics | Observable outcome |
+| --- | --- | --- |
+| M0 Trials closed | P0-01 | Every trial decision (A9, A11, A13, A14, A20, golden corpus design) is an ADR or an explicit no-decision note |
+| M1 Skeleton | P0-02, P0-03 | Workspace builds in CI (Rust and TS stages); dependency-direction check fails on a forbidden import; ports and registries exist |
+| M2 Secure core | P0-04 to P0-08 | Encrypted event log, vault, policy engine, pipeline with filters and audit, proxy and adapters pass their tier tests, each testable on its own |
+| M3 Thin slice | P0-09, P0-10 | A session runs end to end with a fake model and a fake plugin through all nine steps; telemetry is recorded |
+| **v0.1.0** | P0-11, P0-12 | UI skeleton with first-run and approval screen; adversarial suite baseline green; release per WORKFLOW section 5 |
+
+No dates or estimates are set. Order inside M2 is flexible; all of it follows P0-03.
 
 ## 4. Planning rules
 
@@ -54,11 +64,33 @@ TBD. Each milestone is a set of epics with an observable outcome (for example "t
 
 ## 5. Risks
 
-TBD (initial candidates from the brainstorm: Touch ID / Secure Enclave with own certificate (A20), tiny model selection (A9), pure-Rust git and SSH maturity (A13, A14), managed sandbox technology (A5), legal review (A19)).
+| Risk | Source | Mitigation |
+| --- | --- | --- |
+| Secure Enclave and biometrics may not work with the project's own certificate (A20) | brainstorm | Trial P0-01.2 first; fall back to a weaker key protection with an ADR and a clear UI statement |
+| Tiny model quality, speed or license (A9) | brainstorm | Trial P0-01.3; Phase 1 memory depends on it, Phase 0 does not |
+| Pure-Rust git and SSH maturity (A13, A14) | brainstorm | Trial P0-01.4; recorded exception under ADR 0005 if needed |
+| Managed sandbox technology and network handling (A5, A16) | brainstorm | Decided before Phase 2 epics P2-04 and P2-05 start |
+| Legal review before distribution (A19) | brainstorm | Distribution track, before the first outside user |
+| Phase 0 is large for a single agent working sequentially (proposal) | planning | Small PRs, trials first, milestones as checkpoints, scope kept to the brainstorm list |
+| Security-critical code written by an AI (proposal) | planning | T-Sec rules in QA-STANDARDS, merge hold on T-Sec code, adversarial tests, maintainer review of every T-Sec diff |
 
 ## 6. Open decisions that gate planning
 
-See brainstorm part 5 (A4–A26). Decide or schedule trials before the epics that depend on them. TBD: mapping of A-numbers to epics.
+See brainstorm part 5 (A4–A26). Decide or schedule trials before the epics that depend on them.
+
+| A-number | Topic | Decided or tried in | Needed by |
+| --- | --- | --- | --- |
+| A20 | Secure Enclave, signing and hardware protection | P0-01.2 | P0-05 |
+| A9 | Tiny model selection | P0-01.3 | P1-03 (Phase 1) |
+| A13, A14 | Git, SSH and crypto libraries | P0-01.4 | P2-01, P2-03 |
+| A11 | Document extractor libraries | P0-01.5 | P1-06 |
+| A21, A23, A24 | Token phases, thresholds, thinking blocks and cache | P0-01.6, measured in P0-09 and P0-10 | P0-09, P0-10 |
+| A25 | Subscription model access | stays off; API key path only | P0-08 |
+| A10 | Application name | before P0-11 (maintainer) | P0-11 |
+| A5, A16, A17, A18 | Managed sandbox, network, image, limits | before Phase 2 | P2-04, P2-05 |
+| A15 | Search service | before Phase 2 | P2-02 |
+| A19 | Legal review | distribution track | first outside distribution |
+| A4, A6, A7, A8, A12, A22, A26 | Merge UX, author email, tainted source list, outbox time, PDF viewer, closing-call thresholds, environment agent | scheduled when their epic starts | later epics |
 
 ## 7. Change log of this plan
 
@@ -66,3 +98,4 @@ See brainstorm part 5 (A4–A26). Decide or schedule trials before the epics tha
 | --- | --- |
 | 2026-12-18 | Skeleton created |
 | 2026-12-18 | Planning model hardened: no merge SHA, derived status, ID rules, plan-check |
+| 2026-12-18 | Phase 0 planned: goal, scope, milestones, risks, A-number mapping, epics P0-01 to P0-12, Phase 1 and 2 title rows, P0-01 broken down (maintainer decisions: first target is the end of Phase 0, trials first) |

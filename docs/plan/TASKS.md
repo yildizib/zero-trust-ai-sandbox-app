@@ -10,7 +10,36 @@ One row per epic, **one line per row** (fewer merge conflicts). Sub-task detail 
 
 | ID | Title | Phase | Tier | Epic issue | Status | Depends on | Blocked by (A / ADR / ID) | Folder |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P0-01 | Trials: close open decisions before building | 0 | T-Core | #6 | todo | - | - | epics/P0-01-trials/ |
+| P0-02 | Workspace, module map, dependency check, CI Rust/TS stages | 0 | T-Core | #7 | todo | P0-01 | - | - |
+| P0-03 | Types, ports, registries and lifecycle hooks | 0 | T-Core | #8 | todo | P0-02 | - | - |
+| P0-04 | Encrypted storage and append-only event log | 0 | T-Sec | #9 | todo | P0-03 | - | - |
+| P0-05 | Vault and key protection | 0 | T-Sec | #10 | todo | P0-03 | A20 | - |
+| P0-06 | Policy engine and grants store | 0 | T-Sec | #11 | todo | P0-03 | - | - |
+| P0-07 | Tool-call pipeline: filters, detectors, decoy secrets, outbox, audit log | 0 | T-Sec | #12 | todo | P0-03 | - | - |
+| P0-08 | Network proxy and model adapters | 0 | T-Sec | #13 | todo | P0-03 | - | - |
+| P0-09 | Context builder skeleton, token telemetry, thresholds | 0 | T-Core | #14 | todo | P0-04 | A21, A23, A24 | - |
+| P0-10 | Session orchestrator, instruction layers, thin end-to-end slice | 0 | T-Core | #15 | todo | P0-06, P0-07, P0-08, P0-09 | - | - |
+| P0-11 | UI skeleton, first-run, notifications, approval screen | 0 | T-UI | #16 | todo | P0-10 | A10 | - |
+| P0-12 | Phase 0 acceptance and release v0.1.0 | 0 | T-Docs | #17 | todo | P0-11 | - | - |
+| P1-01 | Files plugin | 1 | - | - | todo | P0-12 | - | - |
+| P1-02 | Tasks plugin and side panel data | 1 | - | - | todo | P0-12 | - | - |
+| P1-03 | Memory (with tiny model) | 1 | - | - | todo | P0-12 | A9 | - |
+| P1-04 | Local git and per-project inner git with session working dirs | 1 | - | - | todo | P0-12 | - | - |
+| P1-05 | Storage and Artifacts | 1 | - | - | todo | P0-12 | - | - |
+| P1-06 | Document extractor, classification and bookmarks | 1 | - | - | todo | P0-12 | - | - |
+| P1-07 | Conversation operations, archive, search and usage statistics | 1 | - | - | todo | P0-12 | - | - |
+| P1-08 | Backup, recovery, import and export | 1 | - | - | todo | P0-12 | - | - |
+| P1-09 | Plugin output contract, handles, output.expand, observation masking, pinned constraints, session close call | 1 | - | - | todo | P0-12 | - | - |
+| P2-01 | git-remote (HTTPS) and github plugins | 2 | - | - | todo | P1-09 | - | - |
+| P2-02 | search and web plugins | 2 | - | - | todo | P1-09 | A15 | - |
+| P2-03 | SSH infrastructure | 2 | - | - | todo | P1-09 | A14 | - |
+| P2-04 | Work environments: external environment and env plugin | 2 | - | - | todo | P1-09 | A18 | - |
+| P2-05 | Managed Linux work environment | 2 | - | - | todo | P1-09 | A5, A16, A17, A18 | - |
+| P2-06 | Symbol-based reading and repo map | 2 | - | - | todo | P1-09 | - | - |
 
 <!-- Example row (added after the planning session):
 | P0-01 | Workspace, CI and quality gates | 0 | T-Docs | #12 | todo | - | - | epics/P0-01-workspace-ci/ |
 -->
+
+Phase 1 and 2 rows are titles only (proposal derived from the brainstorm roadmap); they get epic issues, IDs of sub-tasks and folders when their phase is started (rolling wave, PLAN.md section 4).
