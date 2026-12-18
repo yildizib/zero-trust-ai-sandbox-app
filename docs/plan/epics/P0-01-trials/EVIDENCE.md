@@ -74,3 +74,32 @@ Each section heading must start with the sub-task ID, exactly as in TASKS.md (ch
 - **Security notes:** invariant 1 unaffected. **Not measured:** independent audit status of each library, runtime performance, Windows and Linux builds. See the added section above for what was checked later.
 - **Deviations from plan:** none.
 - **Follow-ups:** ADR 0009 accepted by the maintainer in the PR review (revised 2026-12-19 after the corrections above); the SSH half of A14 stays in P2-03. Re-check on Windows/Linux in P0-02.6 (CI).
+
+## P0-01.9 Plugin process isolation on macOS
+
+- **Issue / PR:** #33 / #PR  ·  **Date:** 2026-12-19  ·  **Author:** AI-claude-sonnet-5-5
+- **Summary:** Throwaway spike `spikes/plugin-isolation/` (std-only Rust probe, outside any workspace). The probe tries: loopback TCP connect, read of a canary file outside the allowed directory, read and write inside it, write outside it, running another program, and reading stdin. It was run under four isolation setups on Apple Silicon, macOS 27.2.1, with ad-hoc signing and with the self-signed certificate from P0-01.2. Result: **works.** A helper with no network, a restricted file view and a working stdin/stdout pipe is achievable without an Apple developer membership. The best mechanism is the App Sandbox entitlement on a signed helper; the sandbox profile route is a working fallback.
+- **Results** (net = loopback connect; canary = read outside allowed dir; write-out = write outside allowed dir):
+
+| Setup | net | canary | read allowed | write allowed | write-out | exec other program |
+| --- | --- | --- | --- | --- | --- | --- |
+| A. no isolation (baseline) | allowed | allowed | allowed | allowed | allowed | allowed |
+| B. `sandbox-exec` with a deny-list profile (`allow default`, then deny) | denied | denied | allowed | allowed | denied | denied |
+| C. `sandbox-exec` with an allow-list profile (`deny default`) | denied | denied | allowed | allowed | denied | denied (exec limited to the helper) |
+| D. helper applies `sandbox_init` to itself with a deny-list profile | denied | denied | allowed | allowed | denied | denied; reading unrelated paths such as `/etc/hosts` stayed allowed (deny-list) |
+| E. signed (self-signed **and** ad-hoc) + `com.apple.security.app-sandbox` + embedded `Info.plist` | denied | denied | denied until an exception entitlement is added | denied until added | denied | not tested |
+| E2. E plus `com.apple.security.temporary-exception.files.absolute-path.read-write` for the data dir | denied | denied | allowed | allowed | denied | not tested |
+
+  Further observations:
+  - An allow-list profile needs broad system allowances (`/usr/lib`, `/System`, `mach*`, `sysctl*`, `ipc*`) before a Rust binary starts; without them it aborted (exit 134). The final profile still denied the network and everything outside the data dir.
+  - A child process started by a sandboxed shell stayed sandboxed (`nc` to the loopback listener was blocked, while the same command outside the sandbox connected). A sandboxed process could not apply a more permissive profile (`sandbox_apply: Operation not permitted`).
+  - stdin/stdout pipes work under B to E2 (JSON-RPC style transport is not affected).
+  - Launch cost for 100 starts: 0.20 s plain, 0.83 s through `sandbox-exec`, 0.46 s signed with the App Sandbox entitlement.
+  - A signed binary with the `app-sandbox` entitlement but **no** embedded `Info.plist` crashed at start (SIGTRAP, exit 133); with an embedded bundle identifier it ran.
+  - Running E created an app container for the bundle identifier under the user's `Library/Containers`; removing it as the same user failed (`Operation not permitted`, protected). The spike left it behind; it is empty and can be removed with extra rights.
+  - Not a trap: the sandbox state is enforced by the kernel for the process; the parent need not be sandboxed.
+- **Not tested:** the dedicated helper user route (creating a user and a per-user firewall rule needs administrator rights, not tried); Linux and Windows isolation (out of scope for this task, needs its own trial before those platforms); whether the real plugin set needs more allowances than a probe (for example DNS is deliberately absent); resistance against a plugin that tries to attack the sandbox itself (kernel-level escapes); behaviour under a notarized, Developer ID signed build.
+- **Verification:** `cargo fmt`, `cargo clippy --all-targets -- -D warnings` clean on toolchain 1.97.1; std only, one `extern` declaration for `sandbox_init`, which is marked deprecated in the SDK header (`sandbox.h` says the header is deprecated). `scripts/check.sh` at the repository root does not cover spikes.
+- **Security notes:** invariant 4 (commands only in work environments) and invariant 3 (single egress) are the ones concerned: a plugin that can open sockets would bypass the proxy. Under B to E2 it cannot, measured on loopback only; an external address was deliberately not contacted. All values synthetic.
+- **Deviations from plan:** none. ADR 0010 is drafted as `Proposed`; the maintainer decides.
+- **Follow-ups:** decision in ADR 0010; P0-15 builds the helper launcher on the chosen mechanism; a trial on Linux and Windows before those platforms are supported.
