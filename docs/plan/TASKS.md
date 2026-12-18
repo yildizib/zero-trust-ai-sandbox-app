@@ -10,7 +10,7 @@ One row per epic, **one line per row** (fewer merge conflicts). Sub-task detail 
 
 | ID | Title | Phase | Tier | Epic issue | Status | Depends on | Blocked by (A / ADR / ID) | Folder |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P0-01 | Trials: close open decisions before building | 0 | T-Core | #6 | todo | - | - | epics/P0-01-trials/ |
+| P0-01 | Trials: close open decisions before building | 0 | T-Core | #6 | in-progress | - | - | epics/P0-01-trials/ |
 | P0-02 | Workspace, module map, dependency check, CI Rust/TS stages | 0 | T-Core | #7 | todo | P0-01 | - | - |
 | P0-03 | Types, ports, registries and lifecycle hooks | 0 | T-Core | #8 | todo | P0-02 | - | - |
 | P0-04 | Encrypted storage and append-only event log | 0 | T-Sec | #9 | todo | P0-03 | - | - |
