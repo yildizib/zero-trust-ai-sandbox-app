@@ -63,7 +63,7 @@ docs/
   CODING.md                  # naming, style, language rules
   QA-STANDARDS.md            # test and quality standards
   SECURITY.md                # vulnerability reports, private-data rules
-scripts/                     # ai-commit.sh, check.sh, plan-check.sh, cleanup-task.sh
+scripts/                     # ai-commit.sh, check.sh, plan-check.sh, plan-report.sh, cleanup-task.sh
 .github/                     # issue and PR templates
 AGENTS.md                    # guidance for AI coding agents
 ```
@@ -138,7 +138,7 @@ docs/
   CODING.md                  # isimlendirme, stil, dil kuralları
   QA-STANDARDS.md            # test ve kalite standartları
   SECURITY.md                # güvenlik açığı bildirimi, özel veri kuralları
-scripts/                     # ai-commit.sh, check.sh, plan-check.sh, cleanup-task.sh
+scripts/                     # ai-commit.sh, check.sh, plan-check.sh, plan-report.sh, cleanup-task.sh
 .github/                     # issue ve PR şablonları
 AGENTS.md                    # AI kodlama ajanları için yönergeler
 ```
