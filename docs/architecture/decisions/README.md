@@ -12,6 +12,6 @@ Format and process: [../README.md](../README.md). Template: [0000-template.md](0
 | [0006](0006-sqlite-sqlcipher-event-log.md) | SQLite + SQLCipher and an append-only event log | Accepted | K17, K29 |
 | [0007](0007-plugin-process-model.md) | Plugins as separate processes, MCP-like protocol, owner-only | Accepted | K2, K15, K16 |
 | [0008](0008-vault-device-key-protection.md) | Vault device key protection in Phase 0 | Accepted | A20, K96 |
-| [0009](0009-crypto-and-tls-libraries.md) | Crypto and TLS libraries: recorded exceptions to ADR 0005 | Proposed | A14, K53, K29 |
+| [0009](0009-crypto-and-tls-libraries.md) | Crypto and TLS libraries: recorded exceptions to ADR 0005 | Accepted | A14, K53, K29 |
 
 Open decisions (A4–A26 in the brainstorm) become `Proposed` ADRs when someone starts working on them.

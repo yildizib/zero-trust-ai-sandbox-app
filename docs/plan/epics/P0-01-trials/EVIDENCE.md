@@ -73,4 +73,4 @@ Each section heading must start with the sub-task ID, exactly as in TASKS.md (ch
 - **Verification:** all crates build; the SQLCipher program runs as above. `scripts/check.sh` at the repository root does not cover spikes (no root `Cargo.toml`). No `unsafe` in the spikes' own code.
 - **Security notes:** invariant 1 unaffected. **Not measured:** independent audit status of each library, runtime performance, Windows and Linux builds. See the added section above for what was checked later.
 - **Deviations from plan:** none.
-- **Follow-ups:** ADR 0009 is drafted as `Proposed` (revised 2026-12-19 after the corrections above); the SSH half of A14 stays in P2-03. Re-check on Windows/Linux in P0-02.6 (CI).
+- **Follow-ups:** ADR 0009 accepted by the maintainer in the PR review (revised 2026-12-19 after the corrections above); the SSH half of A14 stays in P2-03. Re-check on Windows/Linux in P0-02.6 (CI).

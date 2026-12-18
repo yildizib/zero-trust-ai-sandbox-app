@@ -1,6 +1,6 @@
 # 0009. Crypto and TLS libraries: recorded exceptions to ADR 0005
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-18 (revised 2026-12-19)
 - Brainstorm reference: A14, K53, K29
 - Issue / PR: #29 / #60
