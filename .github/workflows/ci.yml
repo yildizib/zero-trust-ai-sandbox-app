@@ -1,0 +1,32 @@
+# CI: runs the same gate as the local pre-commit check (scripts/check.sh).
+# Required status check on develop and main (docs/WORKFLOW.md section 3, docs/QA-STANDARDS.md section 4).
+# Stages for Rust / TypeScript run automatically once Cargo.toml / package.json exist.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # actions are pinned to a commit SHA (v4); update deliberately, not by tag
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Quality gate (scripts/check.sh)
+        env:
+          # privacy scan covers the whole PR diff instead of the (empty) staged diff
+          PRIVACY_SCAN_RANGE: origin/${{ github.base_ref }}...HEAD
+        run: scripts/check.sh
