@@ -25,7 +25,7 @@ Each section heading must start with the sub-task ID, exactly as in TASKS.md (ch
 
 ## P0-01.2 A20: Secure Enclave and biometric Keychain with own certificate
 
-- **Issue / PR:** #19 / #PR  ·  **Date:** 2026-12-18  ·  **Author:** AI-claude-sonnet-5-5
+- **Issue / PR:** #19 / #59  ·  **Date:** 2026-12-18  ·  **Author:** AI-claude-sonnet-5-5
 - **Summary:** Throwaway spike `spikes/secure-enclave/` (outside any workspace, Rust with `security-framework` 3.7) tried which Keychain and Secure Enclave operations work under which code signature. Machine: Apple Silicon, macOS 27.2.1, Touch ID enrolled. Signatures compared: linker-signed ad-hoc, ad-hoc, and a self-signed code-signing certificate created by the maintainer in Keychain Access (not trusted by the system, used by name). Result: **works with limits.** Hardware-backed keys work only as non-persistent keys; a persistent Secure Enclave key needs an entitlement that the own certificate cannot give.
 - **Results (all with synthetic values):**
 

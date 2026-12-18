@@ -3,7 +3,7 @@
 - Status: Proposed
 - Date: 2026-12-18
 - Brainstorm reference: A20, K7, K12, K28, K96, 2.24, 2.25, 3.6
-- Issue / PR: #19 / #PR
+- Issue / PR: #19 / #59
 
 ## Context
 
