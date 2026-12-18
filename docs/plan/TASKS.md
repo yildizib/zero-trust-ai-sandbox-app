@@ -14,8 +14,8 @@ Phase 0, 1 and 2 rows are listed in **execution order** (one agent, one epic at 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | P0-02 | Workspace, module map, dependency check, CI Rust/TS stages | 0 | T-Core | #7 | todo | - | - | epics/P0-02-workspace/ |
 | P0-01 | Trials: close the open decisions that gate Phase 0 | 0 | T-Sec | #6 | in-progress | - | - | epics/P0-01-trials/ |
-| P0-13 | Thin end-to-end slice with fakes (K130) | 0 | T-Core | #28 | todo | P0-02 | - | - |
-| P0-03 | Common contracts: ids, event envelope, reserved places, registries and hooks | 0 | T-Core | #8 | todo | P0-13 | - | - |
+| P0-13 | Thin end-to-end slice with fakes (K130) | 0 | T-Core | #28 | todo | P0-02 | - | epics/P0-13-thin-slice/ |
+| P0-03 | Common contracts: ids, event envelope, reserved places, registries and hooks | 0 | T-Sec | #8 | todo | P0-13 | - | epics/P0-03-contracts/ |
 | P0-05 | Vault and key protection | 0 | T-Sec | #10 | todo | P0-01, P0-03 | A10 (provisional app id), A14 (crypto), A20 (hardware step only) | - |
 | P0-04 | Encrypted storage, append-only event log and audit log | 0 | T-Sec | #9 | todo | P0-03, P0-05 | A14 (crypto) | - |
 | P0-14 | Filters, detectors and decoy secrets | 0 | T-Sec | #31 | todo | P0-04, P0-05 | - | - |
