@@ -49,7 +49,7 @@ Each section heading must start with the sub-task ID, exactly as in TASKS.md (ch
 
 ## P0-01.8 A14: crypto and TLS libraries (incl. SQLCipher build)
 
-- **Issue / PR:** #29 / #  ·  **Date:** 2026-12-18  ·  **Author:** AI-claude-sonnet-5-5
+- **Issue / PR:** #29 / #60  ·  **Date:** 2026-12-18  ·  **Author:** AI-claude-sonnet-5-5
 - **Summary:** Throwaway spikes `spikes/crypto-libs/` (five tiny crates, each outside any workspace) built each candidate stack and counted what ends up in the dependency tree: packages, files of C/assembly source, licenses. Machine: Apple Silicon, macOS 27.2.1, toolchain 1.97.1. Only the build side was measured (see limits).
 - **Results (cold build, dev profile, `measure.py` over `cargo metadata`):**
 
