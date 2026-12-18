@@ -58,3 +58,6 @@ Thumbs.db
 tmp/
 .tmp/
 coverage/
+
+# generated reports (scripts/plan-report.sh)
+reports/

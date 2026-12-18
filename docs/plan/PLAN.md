@@ -46,7 +46,7 @@ TBD. Each milestone is a set of epics with an observable outcome (for example "t
   - Epic row: `todo` (no sub-task merged), `in-progress` (at least one merged), `done` (all sub-tasks merged or dropped, including the final **Epic acceptance** sub-task), `dropped`.
   - There is no `blocked` status. Blockers go into the **Blocked by** column (A-numbers, ADRs, other IDs). An epic whose design depends on an open decision (A-number) is not started until a `Proposed` ADR is accepted.
   - Sub-task: `[ ]` open, `[x]` merged, `[~]` dropped.
-  - `plan-check` enforces consistency between row status and sub-task marks.
+  - `plan-check` enforces consistency between row status and sub-task marks; `plan-report` verifies the marks against GitHub and git history (merged PR, merge commit, closed issue, green CI) and writes a local HTML report (WORKFLOW 1.1).
 - **Risk tier per sub-task** (QA-STANDARDS section 2). The epic row shows the highest tier among its sub-tasks.
 - **Every epic names:** goal, acceptance criteria, dependencies, blocking open decisions (A-numbers) and related ADRs. Its last sub-task is **Epic acceptance** (verify the acceptance criteria, complete EVIDENCE, close the epic).
 - **Bookkeeping per sub-task PR** (WORKFLOW 1.1): tick the sub-task in the epic `TASKS.md`, add the `EVIDENCE.md` entry, update the epic row if its status changes.
