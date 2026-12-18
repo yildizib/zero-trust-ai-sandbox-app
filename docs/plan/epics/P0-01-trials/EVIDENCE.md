@@ -44,5 +44,5 @@ Each section heading must start with the sub-task ID, exactly as in TASKS.md (ch
 
 - **Verification:** `cargo fmt`, `cargo clippy --all-targets -- -D warnings` clean on toolchain 1.97.1; one direct dependency (`security-framework`), 7 packages in the tree, no `unsafe` in the spike's own code. `scripts/check.sh` at the repository root does not cover the spike (no root `Cargo.toml`).
 - **Security notes:** invariant 1 (model never sees secrets) is not affected by the trial. Honest limits of the result: (1) the Developer ID plus provisioning-profile route that would allow a persistent Secure Enclave key was **not tested**, no Apple developer membership exists; (2) a `LocalAuthentication` Touch ID gate in front of a software-held key was **not tested**; (3) the "no isolation" finding for the legacy keychain was seen once on one machine without a visible prompt, and a hidden prompt cannot be excluded.
-- **Deviations from plan:** none. ADR 0008 is drafted as `Proposed`; maintainer decides.
+- **Deviations from plan:** none. ADR 0008 accepted by the maintainer in the PR review.
 - **Follow-ups:** decision on the vault device slot (ADR 0008); a short trial of the profile route after the membership exists (before first distribution, K96).
