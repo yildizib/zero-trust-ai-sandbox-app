@@ -1,27 +1,25 @@
-# P0-01 Trials: close open decisions before building
+# P0-01 Trials: close the open decisions that gate Phase 0
 
 - Phase: 0  ·  Highest tier: T-Sec (tier is set per sub-task)
 - Epic issue: #6 (tracking only, no branch)  ·  Status: in-progress
 - Depends on: none  ·  Blocked by: none
-- Related: brainstorm part 4 ("trials before starting") and part 5 (A9, A11, A13, A14, A20, A21, A23, A24), ADR 0001, 0002, 0005
+- Related: brainstorm part 4 ("trials before starting"), part 5 (A14, A20) and 3.7, ADR 0001, 0002, 0005
 
 ## Goal
 
-After this epic the open decisions that block the build are answered by small, measured experiments and recorded as ADRs (or as explicit no-decision notes). The trial code is throwaway; only the findings stay.
+After this epic the open decisions that gate the Phase 0 vault and proxy are answered by small, measured experiments and recorded as ADRs (or as explicit no-decision notes). The trial code is throwaway; only the findings stay.
 
 ## Scope
 
 In scope:
 - Rust warm-up with a throwaway vault and policy-decision prototype (outside the Cargo workspace, in `spikes/`).
 - A20: Secure Enclave and biometric Keychain with the project's own certificate.
-- A9: tiny model candidates (speed, memory, JSON reliability, license).
-- A13 and A14: pure-Rust git and SSH/crypto library maturity.
-- A11: PDF and DOCX extractor libraries.
-- Golden corpus and replay test design for the context builder (T0, T1).
+- A14, cryptography half: cryptography and TLS libraries for the vault and the proxy (incl. the SQLCipher build).
+- Plugin process isolation on macOS: no network and a restricted file view at OS level, with the project's own certificate (brainstorm 2.11, 3.7); gates P0-15.
 
 Out of scope:
 - Production code, the Cargo workspace and CI stages (P0-02).
-- Decisions that belong to later phases beyond recording the library or model choice.
+- Trials needed later: A9 (P1-03), A11 (P1-06), A13 (P1-04), SSH half of A14 (P2-03), golden corpus (P0-09).
 
 ## Design notes
 
@@ -32,8 +30,7 @@ Out of scope:
 ## Acceptance criteria
 
 - [ ] Each trial has measured results in EVIDENCE.md (what was run, what was measured, what it means).
-- [ ] Each of A9, A11, A13, A14, A20 is an accepted or rejected ADR, or an explicit written no-decision with the reason.
-- [ ] The golden corpus format and replay test design are documented for P0-09.
+- [ ] Each of A20, A14 (crypto part) and plugin isolation is an accepted or rejected ADR, or an explicit written no-decision with the reason.
 - [ ] No spike code remains in `develop` except what the maintainer explicitly archives.
 - [ ] `scripts/plan-report.sh` shows no FAIL for this epic.
 
