@@ -7,3 +7,9 @@ Throwaway trial, **not part of the product**; each crate has its own empty `[wor
 ```bash
 python3 measure.py rustcrypto tls-ring tls-awslc tls-rustcrypto sqlcipher sqlcipher-tc
 ```
+
+The `tls-*` crates also run a loopback handshake. They read a synthetic, short-lived DER certificate and key from the directory in `ZT_TLS_DIR` (create them yourself with `openssl`; none is stored in the repository):
+
+```bash
+ZT_TLS_DIR=<dir> cargo run
+```
