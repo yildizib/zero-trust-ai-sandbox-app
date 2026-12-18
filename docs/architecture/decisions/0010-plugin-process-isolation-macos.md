@@ -1,6 +1,6 @@
 # 0010. Plugin process isolation on macOS
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-19
 - Brainstorm reference: 2.11, 3.7, K2, K15
 - Issue / PR: #33 / #61
