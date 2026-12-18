@@ -12,7 +12,7 @@ Phase 0, 1 and 2 rows are listed in **execution order** (one agent, one epic at 
 
 | ID | Title | Phase | Tier | Epic issue | Status | Depends on | Blocked by (A / ADR / ID) | Folder |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P0-02 | Workspace, module map, dependency check, CI Rust/TS stages | 0 | T-Core | #7 | todo | - | - | - |
+| P0-02 | Workspace, module map, dependency check, CI Rust/TS stages | 0 | T-Core | #7 | todo | - | - | epics/P0-02-workspace/ |
 | P0-01 | Trials: close the open decisions that gate Phase 0 | 0 | T-Sec | #6 | in-progress | - | - | epics/P0-01-trials/ |
 | P0-13 | Thin end-to-end slice with fakes (K130) | 0 | T-Core | #28 | todo | P0-02 | - | - |
 | P0-03 | Common contracts: ids, event envelope, reserved places, registries and hooks | 0 | T-Core | #8 | todo | P0-13 | - | - |
