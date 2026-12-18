@@ -1,0 +1,7 @@
+# P0-03 Evidence
+
+Record of what was actually done: one `##` section per merged sub-task, added in the PR that completes it. Keyed by **PR number**. Merge commit hashes are deliberately not stored (squash merges rewrite history and `develop` is protected, so they cannot be backfilled); look them up with `gh pr view <n> --json mergeCommit` or in the report from `scripts/plan-report.sh`. The PR number is known only after the PR is opened, so it is added in the "plan bookkeeping" commit made right after opening the PR (WORKFLOW 1.1).
+
+Only real, scrubbed results: no invented output, no private data or local paths ([SECURITY.md](../../../SECURITY.md)).
+
+Each section heading must start with the sub-task ID, exactly as in TASKS.md (checked by `scripts/plan-check.sh`).
