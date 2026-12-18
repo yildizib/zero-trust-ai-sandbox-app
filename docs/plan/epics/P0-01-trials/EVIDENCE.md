@@ -77,7 +77,7 @@ Each section heading must start with the sub-task ID, exactly as in TASKS.md (ch
 
 ## P0-01.9 Plugin process isolation on macOS
 
-- **Issue / PR:** #33 / #PR  ·  **Date:** 2026-12-19  ·  **Author:** AI-claude-sonnet-5-5
+- **Issue / PR:** #33 / #61  ·  **Date:** 2026-12-19  ·  **Author:** AI-claude-sonnet-5-5
 - **Summary:** Throwaway spike `spikes/plugin-isolation/` (std-only Rust probe, outside any workspace). The probe tries: loopback TCP connect, read of a canary file outside the allowed directory, read and write inside it, write outside it, running another program, and reading stdin. It was run under four isolation setups on Apple Silicon, macOS 27.2.1, with ad-hoc signing and with the self-signed certificate from P0-01.2. Result: **works.** A helper with no network, a restricted file view and a working stdin/stdout pipe is achievable without an Apple developer membership. The best mechanism is the App Sandbox entitlement on a signed helper; the sandbox profile route is a working fallback.
 - **Results** (net = loopback connect; canary = read outside allowed dir; write-out = write outside allowed dir):
 
