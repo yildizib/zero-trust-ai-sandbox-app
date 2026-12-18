@@ -1,7 +1,7 @@
 # P0-01 Trials: close the open decisions that gate Phase 0
 
 - Phase: 0  ·  Highest tier: T-Sec (tier is set per sub-task)
-- Epic issue: #6 (tracking only, no branch)  ·  Status: in-progress
+- Epic issue: #6 (tracking only, no branch)  ·  Status: done
 - Depends on: none  ·  Blocked by: none
 - Related: brainstorm part 4 ("trials before starting"), part 5 (A14, A20) and 3.7, ADR 0001, 0002, 0005
 
@@ -29,10 +29,10 @@ Out of scope:
 
 ## Acceptance criteria
 
-- [ ] Each trial has measured results in EVIDENCE.md (what was run, what was measured, what it means).
-- [ ] Each of A20, A14 (crypto part) and plugin isolation is an accepted or rejected ADR, or an explicit written no-decision with the reason.
-- [ ] No spike code remains in `develop` except what the maintainer explicitly archives.
-- [ ] `scripts/plan-report.sh` shows no FAIL for this epic.
+- [x] Each trial has measured results in EVIDENCE.md (what was run, what was measured, what it means).
+- [x] Each of A20, A14 (crypto part) and plugin isolation is an accepted or rejected ADR, or an explicit written no-decision with the reason.
+- [x] No spike code remains in `develop` except what the maintainer explicitly archives.
+- [x] `scripts/plan-report.sh` shows no FAIL for this epic.
 
 ## Security and quality
 
