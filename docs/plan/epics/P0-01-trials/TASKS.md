@@ -9,7 +9,7 @@ Line format (checked by `scripts/plan-check.sh`):
 
 - [x] **P0-01.1** Rust warm-up and vault/policy core prototype — T-Core — issue #18 — PR #26 — deps: none
   - acceptance: prototype runs with tests; lessons recorded; keep-or-delete decision noted
-- [ ] **P0-01.2** A20: Secure Enclave and biometric Keychain with own certificate — T-Sec — issue #19 — PR - — deps: none
+- [x] **P0-01.2** A20: Secure Enclave and biometric Keychain with own certificate — T-Sec — issue #19 — PR #59 — deps: none
   - acceptance: result and exact conditions recorded; ADR drafted for vault key protection
 - [~] **P0-01.3** A9: tiny model selection — T-Core — issue #20 — PR - — deps: none — dropped: moved to P1-03
   - acceptance: comparison table, recommendation, licenses checked
