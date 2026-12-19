@@ -82,6 +82,7 @@ Every PR into `develop` / `main` must pass:
 | Dependency audit | `cargo audit`, `cargo deny check` (licenses, bans, sources), `npm audit --omit=dev` |
 | Secret scan | gitleaks (or equivalent) on the diff and full history on a schedule |
 | Plan consistency | `scripts/plan-check.sh` |
+| Plan vs reality (local, not a gate) | `scripts/plan-report.sh` before every Epic acceptance PR (WORKFLOW 1.1) |
 | Privacy scan | fails on local paths (`/Users/`, `/home/`), emails, hostnames in tracked files |
 | Build | release-profile build of the app |
 | Unsafe code | `cargo geiger` report or `#![forbid(unsafe_code)]` on crates that do not need it; any new `unsafe` needs a written justification in the PR |
