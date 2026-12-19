@@ -58,12 +58,15 @@ Tauri 2 · Rust core and plugins (platform-independent, pure-Rust preferred) · 
 docs/
   brainstorm/                # zero_trust_ai_sandbox.md (design doc, Turkish) + wireframes/
   architecture/              # principles, overview, ADRs (decisions/)
-  plan/                      # PLAN.md, TASKS.md (epics), epics/<ID>-<slug>/ (plan, tasks, evidence)
+  project-plan.md            # goal, scope, milestones, risks, open decisions
+  project-profile.md         # project facts and quality commands (devflow kit)
+  workflow/, qa/, security/  # devflow kit guidelines (project documents below win on conflict)
   WORKFLOW.md                # issues, branches, worktrees, PRs, releases
   CODING.md                  # naming, style, language rules
   QA-STANDARDS.md            # test and quality standards
   SECURITY.md                # vulnerability reports, private-data rules
-scripts/                     # ai-commit.sh, check.sh, plan-check.sh, plan-report.sh, cleanup-task.sh
+plan/                        # epics/E<nn>-<slug>/ (epic.md, tasks/T<nn>-*.md), archive/, ROADMAP.md (generated)
+scripts/                     # ai-commit.sh, check.sh, quick.sh, plan-check.sh, plan-report.sh, verify.py, cleanup-task.sh, hooks/
 .github/                     # issue and PR templates
 AGENTS.md                    # guidance for AI coding agents
 ```
@@ -133,12 +136,15 @@ Tauri 2 · Rust core ve plugin'ler (platformdan bağımsız, saf Rust öncelikli
 docs/
   brainstorm/                # zero_trust_ai_sandbox.md (tasarım dokümanı, Türkçe) + wireframes/
   architecture/              # ilkeler, genel bakış, mimari kararlar (decisions/)
-  plan/                      # PLAN.md, TASKS.md (epic'ler), epics/<ID>-<slug>/ (plan, task, kanıt)
+  project-plan.md            # hedef, kapsam, kilometre taşları, riskler, açık kararlar
+  project-profile.md         # proje bilgileri ve kalite komutları (devflow kit)
+  workflow/, qa/, security/  # devflow kit yönergeleri (çakışmada aşağıdaki proje belgeleri geçerli)
   WORKFLOW.md                # issue, branch, worktree, PR, release akışı
   CODING.md                  # isimlendirme, stil, dil kuralları
   QA-STANDARDS.md            # test ve kalite standartları
   SECURITY.md                # güvenlik açığı bildirimi, özel veri kuralları
-scripts/                     # ai-commit.sh, check.sh, plan-check.sh, plan-report.sh, cleanup-task.sh
+plan/                        # epics/E<nn>-<slug>/ (epic.md, tasks/T<nn>-*.md), archive/, ROADMAP.md (üretilir)
+scripts/                     # ai-commit.sh, check.sh, quick.sh, plan-check.sh, plan-report.sh, verify.py, cleanup-task.sh, hooks/
 .github/                     # issue ve PR şablonları
 AGENTS.md                    # AI kodlama ajanları için yönergeler
 ```

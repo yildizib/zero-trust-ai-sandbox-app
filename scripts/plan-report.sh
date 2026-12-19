@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # plan-report.sh - verify that the plan's claims match reality and write an HTML report.
-# See docs/WORKFLOW.md section 1.1 and docs/plan/PLAN.md section 4.
+# See docs/WORKFLOW.md section 1.1 and docs/project-plan.md section 4.
 #
 # plan-check.sh checks that the plan files are consistent with each other (offline, runs in CI).
 # plan-report.sh checks them against GitHub and git history (needs gh, runs locally):
-#   - every [x] sub-task: EVIDENCE section and PR number; PR merged into develop; merge commit
+#   - every completed task: PR number; PR merged into develop; merge commit
 #     is in origin/develop; PR title starts with the plan ID; sub-task issue closed; CI checks
-#     green; PR touched the epic's TASKS.md and EVIDENCE.md; ai-authored label matches the
+#     green; PR touched the task file; ai-authored label matches the
 #     AI-Model trailers
 #   - epic rows: done needs the epic issue closed
 #   - reverse: merged plan PRs without tick/evidence; list of "Plan: none" PRs
@@ -42,7 +42,7 @@ while i < len(args):
     i += 1
 out_path = out_rel if os.path.isabs(out_rel) else os.path.join(root, out_rel)
 
-plan = os.path.join(root, "docs", "plan")
+plan = os.path.join(root, "plan")
 findings = []   # (level, scope, message); level in FAIL WARN INFO
 def add(level, scope, msg): findings.append((level, scope, msg))
 
@@ -84,47 +84,34 @@ if pc_rc != 0:
     add("FAIL", "plan-check", "scripts/plan-check.sh failed; fix it first:\n" + pc_out.strip())
 
 # ---- 1. read the plan ----------------------------------------------------------------------
-epics = []   # dicts
-tasks_md = os.path.join(plan, "TASKS.md")
-if os.path.exists(tasks_md):
-    for line in lines_of(tasks_md):
-        if re.match(r"^\|\s*P\d+-\d+\s*\|", line):
-            c = [x.strip() for x in line.strip().strip("|").split("|")]
-            if len(c) == 9:
-                epics.append(dict(id=c[0], title=c[1], phase=c[2], tier=c[3], issue=c[4],
-                                  status=c[5], folder=c[8], subs=[]))
+import importlib.util
+_spec = importlib.util.spec_from_file_location("verify", os.path.join(root, "scripts", "verify.py"))
+verify = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(verify)
+STATUS_MAP = {"created": "todo", "blocked": "todo", "in_progress": "in-progress", "completed": "done"}
 
 def num(s):
     m = re.search(r"#?(\d+)", s or "")
     return int(m.group(1)) if m else None
 
-for e in epics:
-    if e["folder"] == "-": continue
-    fdir = os.path.join(plan, e["folder"].strip("/"))
-    tpath, epath = os.path.join(fdir, "TASKS.md"), os.path.join(fdir, "EVIDENCE.md")
-    evidence = {}
-    if os.path.exists(epath):
-        cur = None
-        for line in lines_of(epath):
-            m = re.match(r"^##\s+(P\d+-\d+\.\d+)\b", line)
-            if m: cur = m.group(1); evidence[cur] = []; continue
-            if cur: evidence[cur].append(line)
-    if os.path.exists(tpath):
-        for line in lines_of(tpath):
-            m = re.match(r"^- \[( |x|~)\] \*\*(P\d+-\d+\.\d+)\*\*\s*(.*)$", line)
-            if not m: continue
-            mark, sid, rest = m.group(1), m.group(2), m.group(3)
-            title = re.split(r"\s+[—-]\s+", rest)[0].strip()
-            task_pr = None
-            pm = re.search(r"PR\s+#(\d+)", rest)
-            if pm: task_pr = int(pm.group(1))
-            im = re.search(r"issue\s+#(\d+)", rest)
-            ev_pr = None
-            body = "\n".join(evidence.get(sid, []))
-            em = re.search(r"\*\*Issue\s*/\s*PR:\*\*\s*#?(\d+|-)\s*/\s*#?(\d+)", body)
-            if em: ev_pr = int(em.group(2))
-            e["subs"].append(dict(id=sid, mark=mark, title=title, task_pr=task_pr, ev_pr=ev_pr,
-                                  has_ev=sid in evidence, issue=int(im.group(1)) if im else None))
+epics = []   # dicts
+for kind in ("epics", "archive"):
+    for d in sorted(glob.glob(os.path.join(plan, kind, "E*"))):
+        epath = os.path.join(d, "epic.md")
+        if not os.path.isdir(d) or not os.path.exists(epath): continue
+        em, _ = verify.frontmatter(epath)
+        e = dict(id=em.get("id", "?"), title=em.get("title", ""), phase=em.get("phase", ""),
+                 issue=("#" + em["issue"]) if em.get("issue") else "-",
+                 status=STATUS_MAP.get(em.get("status", ""), "todo"), order=int(em.get("order") or 0), subs=[])
+        for tpath in sorted(glob.glob(os.path.join(d, "tasks", "*.md"))):
+            tm, _ = verify.frontmatter(tpath)
+            e["subs"].append(dict(
+                id="%s-%s" % (e["id"], tm.get("id", "?")), legacy=tm.get("legacy_id", ""),
+                mark="x" if tm.get("status") == "completed" else " ", title=tm.get("title", ""),
+                task_pr=int(tm["pr"]) if tm.get("pr", "").isdigit() else None, ev_pr=None, has_ev=True,
+                issue=int(tm.get("issue") or tm.get("legacy_issue") or 0) or None,
+                file=os.path.relpath(tpath, root)))
+        epics.append(e)
+epics.sort(key=lambda e: e["order"])
 
 # ---- 2. verify ticked sub-tasks ------------------------------------------------------------
 rc, _ = run(["git", "rev-parse", "--verify", "-q", "refs/remotes/origin/develop"])
@@ -145,11 +132,8 @@ for e in epics:
             add(level, scope, msg)
             if level == "FAIL": row["problems"] += 1
         pr = s["ev_pr"] or s["task_pr"]
-        if not s["has_ev"]: prob("FAIL", "ticked [x] but EVIDENCE.md has no section")
-        if s["ev_pr"] and s["task_pr"] and s["ev_pr"] != s["task_pr"]:
-            prob("FAIL", f"PR number differs: TASKS.md says #{s['task_pr']}, EVIDENCE.md says #{s['ev_pr']}")
         if not pr:
-            prob("FAIL", "no PR number in TASKS.md or EVIDENCE.md"); continue
+            prob("FAIL", "completed but the task file has no pr field"); continue
         recorded_prs.add(pr); row["pr"] = f"#{pr}"
         if s["issue"]: row["issue"] = f"#{s['issue']}"
         if offline:
@@ -161,8 +145,9 @@ for e in epics:
         if d["state"] != "MERGED": prob("FAIL", f"PR #{pr} is {d['state']}, not MERGED")
         row["merged"] = d["state"].lower()
         if d["baseRefName"] != "develop": prob("FAIL", f"PR #{pr} base is '{d['baseRefName']}', expected develop")
-        if not re.match(r"^\[" + re.escape(s["id"]) + r"\]", d["title"]):
-            prob("FAIL", f"PR #{pr} title does not start with [{s['id']}]: '{d['title']}'")
+        ids = [s["id"]] + ([s["legacy"]] if s["legacy"] else [])
+        if not any(d["title"].startswith("[" + i + "]") for i in ids):
+            prob("FAIL", f"PR #{pr} title does not start with [{s['id']}] (or the original [{s['legacy']}]): '{d['title']}'")
         oid = (d.get("mergeCommit") or {}).get("oid")
         if d["state"] == "MERGED":
             if not oid:
@@ -192,10 +177,9 @@ for e in epics:
             row["ci"] = "green" if not bad else "red"
             if bad: prob("FAIL", f"PR #{pr} checks not green: " + ", ".join(bad))
         paths = {f.get("path") for f in (d.get("files") or [])}
-        base = "docs/plan/" + e["folder"].strip("/") + "/"
-        for need in ("TASKS.md", "EVIDENCE.md"):
-            if base + need not in paths:
-                prob("FAIL", f"PR #{pr} did not change {base}{need} (plan bookkeeping missing)")
+        # PRs from before the kit migration used the original IDs and the old plan files
+        if d["title"].startswith("[" + s["id"] + "]") and s["file"] not in paths:
+            prob("FAIL", f"PR #{pr} did not change {s['file']} (plan bookkeeping missing)")
         models, ai_author = set(), False
         for cm in d.get("commits") or []:
             for m in TRAILER.finditer(cm.get("messageBody") or ""): models.add(m.group(1).strip())
@@ -227,10 +211,10 @@ if not offline:
         add("WARN", "prs", "could not list merged PRs")
     else:
         for p in merged:
-            m = re.match(r"^\[(P\d+-\d+\.\d+)\]", p["title"])
+            m = re.match(r"^\[(E\d+-T\d+|P\d+-\d+\.\d+)\]", p["title"])
             if m:
                 if p["number"] not in recorded_prs:
-                    add("FAIL", m.group(1), f"merged PR #{p['number']} has a plan ID but no ticked sub-task / EVIDENCE entry")
+                    add("FAIL", m.group(1), f"merged PR #{p['number']} has a plan ID but no completed task with this PR number")
             else:
                 plan_none.append(p)
 
@@ -243,7 +227,7 @@ if not offline:
         prs = gh_json("pr", "list", "--head", branch, "--state", "all", "--json", "number,state") or []
         done = [p for p in prs if p["state"] == "MERGED"]
         if done:
-            m = re.match(r"^[a-z]+/(\d+)-", branch)
+            m = re.match(r"^[a-z]+/(\d+)/", branch)
             hint = f"scripts/cleanup-task.sh {m.group(1)}" if m else "clean it up"
             add("WARN", "leftover", f"{where} '{branch}' belongs to merged PR #{done[0]['number']}; run {hint}")
     rc, wt = run(["git", "worktree", "list", "--porcelain"])

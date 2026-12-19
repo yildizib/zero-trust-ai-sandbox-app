@@ -62,4 +62,4 @@ else
   echo "(docker not available: skipped)"
 fi
 
-echo; [ $yes -eq 1 ] && echo "Done. Verify: git worktree list; git branch -a | grep -- '-$id-'" || echo "Dry run only. Re-run with --yes to execute."
+echo; [ $yes -eq 1 ] && echo "Done. Verify: git worktree list; git branch -a | grep -- /$id/" || echo "Dry run only. Re-run with --yes to execute."

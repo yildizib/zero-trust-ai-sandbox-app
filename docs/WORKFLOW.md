@@ -15,35 +15,39 @@ Rules in one list:
 
 1. No work without an issue. The issue number drives the branch name and worktree name.
 2. One work issue = one branch = one worktree = one PR. (Exception: **epic issues** are tracking records; they have no branch or PR, see 1.1.)
-3. Every `feature/fix/chore/docs` branch opens a PR **into `develop`**. Exception: while a `release/*` branch is active, stabilization fixes branch from it and open their PR into it (5.4). `main` only receives `release/*` and `hotfix/*` (see 5 and 6).
+3. Every `feature/*` branch (any issue type) opens a PR **into `develop`**. Exception: while a `release/*` branch is active, stabilization fixes branch from it and open their PR into it (5.4). `main` only receives `release/*` and `hotfix/*` (see 5 and 6).
 4. A PR is merged only when the build is green. Red build: fix on the same branch.
 5. After merge: issue closed, remote branch, local branch and worktree all removed.
 6. Never push directly to `develop` or `main`. Never force-push them.
 
-## 1.1 Planning layer (epics and sub-tasks)
+## 1.1 Planning layer (epics and tasks, devflow kit layout)
 
-Work is planned in `docs/plan/` ([PLAN.md](plan/PLAN.md), [TASKS.md](plan/TASKS.md)); rules and ID policy are in PLAN.md section 4. Summary:
+The plan lives in `plan/` (kit layout, see [plan/README.md](../plan/README.md) and [docs/workflow/planning-and-tracking.md](workflow/planning-and-tracking.md)); GitHub issues mirror it. The project-level plan (goal, scope, milestones, risks, open decisions) is [project-plan.md](project-plan.md); the generated epic table is [plan/ROADMAP.md](../plan/ROADMAP.md). Summary:
 
-- **Epic** = main task, planning ID `P<phase>-<nn>`, folder `docs/plan/epics/<ID>-<slug>/` (`PLAN.md`, `TASKS.md`, `EVIDENCE.md` from `docs/plan/_templates/`), and an **epic issue**. The epic issue only tracks; it has no branch, worktree or PR.
-- **Sub-task** `<ID>.<n>` = the unit of work from sections 4.1-4.8: its own issue, branch, worktree and small PR into `develop`. Epics are never delivered as one big PR. The last sub-task of every epic is **Epic acceptance**.
-- Issue and PR titles start with the plan ID: `[P0-03.2] Title`. The planning ID differs from the GitHub issue number; the issue number is recorded next to the ID in the plan files. Branches are named from the issue number.
-- Only the phase being started is broken down into sub-tasks (rolling wave).
-- **Not every PR is a plan sub-task.** Bug fixes, chores, plan edits (issue titled `[PLAN] ...`), release and hotfix work have no plan ID: their PR says `Plan: none` and skips the bookkeeping below. A bug in already merged plan work is a `fix` issue that links the epic; it does not reopen the sub-task.
+- **Epic** = main task, ID `E<nn>` (Phase 0: `E01`-`E15`, Phase 1: `E101`-`E109`, Phase 2: `E201`-`E206`), folder `plan/epics/E02-<slug>/` with `epic.md`, and an **epic issue**. The epic issue only tracks; it has no branch, worktree or PR. The original labels (`P0-02`) stay in the `legacy_id` field and in `ROADMAP.md`.
+- **Task** `T<nn>` inside the epic (`E02-T01`) = the unit of work from sections 4.1-4.8: file `plan/epics/E02-<slug>/tasks/T01-<slug>.md`, its own issue, branch, worktree and small PR into `develop`. Epics are never delivered as one big PR. The last task of every epic is **Epic acceptance**.
+- **Acceptance criteria** are written in the task file as `E02-C1: ...` (unique per epic). A criterion that tests cannot prove is marked `[manual]`. The proving test carries the ID in its name or a comment (`# proves: E02-C1`).
+- Issue and PR titles start with the plan ID: `[E02-T01] Title`; epic issues `[E02] Title`. Branches are `feature/<issue>/<slug>` (named from the issue number, not from the plan ID).
+- Only the phase being started is broken down into tasks (rolling wave); later epics are a title and a goal in `epic.md`.
+- **Not every PR is a plan task.** Bug fixes, chores, plan edits (issue titled `[PLAN] ...`), release and hotfix work have no plan ID: their PR says `Plan: none` and skips the bookkeeping below. A bug in already merged plan work is a `fix` issue that links the epic; it does not reopen the task.
+- IDs are never reused or renumbered. A task discovered later gets the next free `T` number; a dropped task is noted in the epic file.
 
-**Bookkeeping in every sub-task PR** (the PR is not ready to merge without it):
+**Bookkeeping in every task PR** (the PR is not ready to merge without it):
 
 1. Open the PR (4.4). The PR number now exists.
-2. Make one more commit on the same branch, "plan bookkeeping" (via `scripts/ai-commit.sh` for AI work): in the epic `TASKS.md` set `[x]`, issue and PR numbers on the sub-task line; add the `EVIDENCE.md` section (PR number as key, real scrubbed results, no merge SHA); update the epic row in `docs/plan/TASKS.md` if its status changes (`todo` to `in-progress` with the first merged sub-task, `in-progress` to `done` with Epic acceptance).
-3. `scripts/check.sh` runs `scripts/plan-check.sh`, which fails on any inconsistency.
-4. **Verification report (local, needs `gh`):** `scripts/plan-report.sh` compares the plan with GitHub and git history and writes `reports/plan-report.html` (git-ignored). For every `[x]` sub-task it checks that the PR is merged into `develop`, its merge commit is in `origin/develop`, the title starts with the plan ID, the sub-task issue is closed, CI was green, the PR touched the epic's `TASKS.md` and `EVIDENCE.md`, and the `ai-authored` label matches the `AI-Model` trailers. It also finds merged plan PRs that were never ticked, finished tasks whose worktree, branch or temp dir is still there, and lists the merged `Plan: none` PRs. Merge commits are looked up here, not stored in the plan files. Run it before the Epic acceptance PR and quote its summary line in the PR; exit code 1 means a FAIL finding must be fixed (`--offline` skips the GitHub checks). It is a check, not a gate, and never writes to GitHub or git.
+2. Make one more commit on the same branch, "plan bookkeeping" (via `scripts/ai-commit.sh` for AI work): in the task file set `status: completed`, `issue`, `branch` and `pr`; set the epic `status` in `epic.md` (`created` to `in_progress` with the first task started, `completed` only through the epic gate); regenerate the table with `scripts/plan-check.sh --write-roadmap`.
+3. `scripts/check.sh` runs `scripts/plan-check.sh` (structure, roadmap, links) and `scripts/verify.py audit --strict` (criteria, branch names, evidence rules); either fails the commit.
+4. **Verification report (local, needs `gh`):** `scripts/plan-report.sh` compares the plan with GitHub and git history and writes `reports/plan-report.html` (git-ignored). For every completed task it checks that the PR is merged into `develop`, its merge commit is in `origin/develop`, the title starts with the plan ID, the task issue is closed, CI was green, the PR touched the task file, and the `ai-authored` label matches the `AI-Model` trailers. It also finds merged plan PRs that no task records, finished tasks whose worktree, branch or temp dir is still there, and lists the merged `Plan: none` PRs. Run it before the Epic acceptance PR and quote its summary line in the PR; exit code 1 means a FAIL finding must be fixed (`--offline` skips the GitHub checks). It is a check, not a gate, and never writes to GitHub or git.
 
-**Closing:** a sub-task PR says `Closes #<sub-task issue>`. The **Epic acceptance** PR says `Closes #<sub-task issue>, Closes #<epic issue>`. After merge, cleanup (4.8) applies to the sub-task branch; the epic issue has nothing to clean up.
+**Epic gate (kit):** when the last task is merged, the quick layer and contract test must be green, then `scripts/full_qa.sh --freeze E02` runs the full QA on a frozen copy and `python3 scripts/verify.py close E02` asks for the `[manual]` criteria and sets the epic to `completed` (details: [docs/qa/epic-qa-gate.md](qa/epic-qa-gate.md)). Closing the epic issue on GitHub is a normal PR step (`Closes #<epic issue>` in the Epic acceptance PR). Epics closed before the kit existed live in `plan/archive/`.
+
+**Closing:** a task PR says `Closes #<task issue>`. The **Epic acceptance** PR says `Closes #<task issue>, Closes #<epic issue>`. After merge, cleanup (4.8) applies to the task branch; the epic issue has nothing to clean up.
 
 **Getting started with a plan (order matters):**
 
-1. An issue `[PLAN] ...` and a `docs/` PR create or change the plan files: epic rows, epic folders, sub-task lists (issue numbers still `#?`).
-2. After that PR is merged, the agent creates the epic issues and the issues of the sub-tasks that are about to start (7.1). A PR that changes the plan's goals, scope or phases is on merge hold until the maintainer agrees in chat (7.3).
-3. A second small `docs/` PR writes the new issue numbers into the plan files. From here on, sub-tasks follow the normal flow.
+1. An issue `[PLAN] ...` and a `docs/` or `plan/` PR create or change the plan files: epic folders, task files (issue numbers still empty).
+2. After that PR is merged, the agent creates the epic issues and the issues of the tasks that are about to start (7.1). A PR that changes the plan's goals, scope or phases is on merge hold until the maintainer agrees in chat (7.3).
+3. A second small PR writes the new issue numbers into the plan files. From here on, tasks follow the normal flow.
 4. Later phases repeat 1-3 when their turn comes.
 
 ## 2. Branches
@@ -52,14 +56,11 @@ Work is planned in `docs/plan/` ([PLAN.md](plan/PLAN.md), [TASKS.md](plan/TASKS.
 | --- | --- | --- | --- |
 | `main` | Released, stable code. Tagged per release. | n/a | n/a |
 | `develop` | Integration branch. Always buildable. | `main` | `main` (via `release/*`) |
-| `feature/<id>-<slug>` | New functionality | `develop` | `develop` |
-| `fix/<id>-<slug>` | Non-urgent bug fix (release-stabilization fixes: from and into the active `release/*`) | `develop` | `develop` |
-| `chore/<id>-<slug>` | Tooling, deps, CI, refactor without behavior change | `develop` | `develop` |
-| `docs/<id>-<slug>` | Documentation only | `develop` | `develop` |
+| `feature/<id>/<slug>` | All normal work: feature, fix, chore, docs (the issue label tells the type; release-stabilization fixes branch from and into the active `release/*`) | `develop` | `develop` |
 | `release/v<X.Y.Z>` | Release stabilization (no new features) | `develop` | `main` (tagged) and `develop` |
-| `hotfix/<id>-<slug>` | Urgent fix of a released version | `main` | `main` (tagged) and `develop` |
+| `hotfix/<id>/<slug>` | Urgent fix of a released version | `main` | `main` (tagged) and `develop` |
 
-`<id>` is the GitHub issue number, `<slug>` is a short kebab-case summary. Example: `feature/42-vault-master-key`.
+`<id>` is the GitHub issue number, `<slug>` is a short kebab-case summary. Example: `feature/42/vault-master-key`. The git hooks and the Claude Code guard reject other names (`scripts/hooks/`, `.claude/settings.json`).
 
 Commit messages follow Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`) and reference the issue, e.g. `feat(vault): derive master key (#42)`.
 
@@ -80,7 +81,7 @@ Then in GitHub:
 - Protect `develop` and `main`: require pull request, require the build status check, block force-push and deletion, no direct pushes.
 - Enable "Automatically delete head branches" (backup for the cleanup step).
 - Enable **private vulnerability reporting** and Dependabot/secret scanning alerts (Settings > Code security). `docs/SECURITY.md` relies on private reporting (GitHub detects a security policy in the root, `.github/` or `docs/`).
-- Add a CI workflow (`.github/workflows/ci.yml`) that runs on `pull_request` to `develop` and `main`. It is the "build" referred to below; creating it is the first `chore/` issue. **Until it exists** branch protection requires a PR only (no status check can be required yet), every PR states the real `scripts/check.sh` result, and the maintainer merges. Rule 4 is then satisfied by that local check; once CI exists, protection adds the required checks and this exception ends.
+- Add a CI workflow (`.github/workflows/ci.yml`) that runs on `pull_request` to `develop` and `main`. It is the "build" referred to below; creating it is the first chore issue. **Until it exists** branch protection requires a PR only (no status check can be required yet), every PR states the real `scripts/check.sh` result, and the maintainer merges. Rule 4 is then satisfied by that local check; once CI exists, protection adds the required checks and this exception ends.
 - Private vulnerability reporting is available on public repositories (private repositories need GitHub Advanced Security). While the repository is private, reports go to the maintainer directly; enable the feature when the repository becomes public.
 
 Labels to create: `epic`, `feature`, `fix`, `chore`, `docs`, `release`, `hotfix`, `blocker`, `ai-authored`, `security`, `phase-0` ... `phase-6`, `blocked`.
@@ -101,14 +102,14 @@ Use the issue templates in `.github/ISSUE_TEMPLATE/` (epic, sub-task, bug). The 
 
 ```bash
 git fetch origin
-git worktree add -b feature/42-vault-master-key .worktrees/42-vault-master-key origin/develop
+git worktree add -b feature/42/vault-master-key .worktrees/42-vault-master-key origin/develop
 cd .worktrees/42-vault-master-key
 ```
 
 - Worktrees live in `.worktrees/` (git-ignored). Directory name: `<id>-<slug>`.
 - Always branch from the fresh `origin/develop`.
 - Do all work inside the worktree. Do not switch branches in the main checkout.
-- Optionally link the branch to the issue: `gh issue develop 42 --name feature/42-vault-master-key` (run before creating the branch manually, or skip this and rely on the PR body).
+- Optionally link the branch to the issue: `gh issue develop 42 --name feature/42/vault-master-key` (run before creating the branch manually, or skip this and rely on the PR body).
 
 ### 4.3 Work and commit
 
@@ -117,7 +118,7 @@ Small, focused commits. Run build and tests locally before pushing.
 **Commits made by an AI agent always go through `scripts/ai-commit.sh`** (see 4.3.1). Commits you make yourself use plain `git commit`. Push early:
 
 ```bash
-git push -u origin feature/42-vault-master-key
+git push -u origin feature/42/vault-master-key
 ```
 
 Keep the branch current with `develop` by rebasing (`git fetch origin && git rebase origin/develop`), then `git push --force-with-lease` (allowed on your own feature branch only).
@@ -176,7 +177,7 @@ Nothing is committed unless this passes. It runs from the repository root and ex
 | Type check | (part of build) | `npm run typecheck` |
 | **Builds cleanly, no warnings** | `cargo build --workspace --all-targets` | `npm run build` |
 | **Tests** | `cargo test --workspace` | `npm test` |
-| Plan consistency (`scripts/plan-check.sh`) | docs/plan IDs, status, evidence, links | same |
+| Plan consistency (`scripts/plan-check.sh`) | plan/ IDs, status, roadmap, links, kit audit | same |
 | Privacy scan of the staged diff | local paths, consumer-provider emails, private keys | same |
 
 Rules:
@@ -217,7 +218,7 @@ PR checklist (this is the template in `.github/PULL_REQUEST_TEMPLATE.md`):
 - [ ] Invariants in `docs/architecture/principles.md` still hold; architectural change has an ADR; security-sensitive change has tests
 - [ ] Docs updated if behavior or a K/A decision changed
 - [ ] `CHANGELOG.md` `Unreleased` entry added
-- [ ] Plan bookkeeping commit made after opening the PR (1.1): epic `TASKS.md` ticked, `EVIDENCE.md` section added, epic row updated if needed; `scripts/plan-check.sh` passes
+- [ ] Plan bookkeeping commit made after opening the PR (1.1): task file completed (status, issue, branch, pr), epic status and `plan/ROADMAP.md` updated if needed; `scripts/plan-check.sh` passes
 - [ ] Epic acceptance PR only: also closes the epic issue
 
 ### 4.5 Wait for the build
@@ -314,7 +315,7 @@ Follows the standard git-flow model: a `release/*` branch is cut from `develop`,
    git push -u origin release/v0.3.0
    ```
    From now on, `develop` is open for the next cycle. Only release work happens on `release/*`.
-3. **Stabilize.** Allowed on the release branch: version bump, changelog, docs, bug fixes found in testing, translation/packaging fixes. **Not allowed:** new features. Each bug fix has its own issue and a small `fix/<id>-<slug>` branch with a PR **into `release/v0.3.0`**; build must be green as usual.
+3. **Stabilize.** Allowed on the release branch: version bump, changelog, docs, bug fixes found in testing, translation/packaging fixes. **Not allowed:** new features. Each bug fix has its own issue and a small `feature/<id>/<slug>` branch with a PR **into `release/v0.3.0`**; build must be green as usual.
 4. **Version bump and changelog** as a commit on the release branch: `chore(release): v0.3.0`.
 5. **Release candidate** (optional but recommended for anything user-facing): tag `v0.3.0-rc.1` on the release branch, build artifacts, test. Repeat with `rc.2` after fixes.
 6. **PR to `main`:**
@@ -372,7 +373,7 @@ For urgent defects in a released version. Standard git-flow: branch from `main`,
 2. Branch and worktree from `main`:
    ```bash
    git fetch origin
-   git worktree add -b hotfix/43-short-slug .worktrees/43-short-slug origin/main
+   git worktree add -b hotfix/43/short-slug .worktrees/43-short-slug origin/main
    ```
 3. Fix with a regression test, bump the **PATCH** version (`0.3.0` to `0.3.1`) in all version files, add a `Fixed`/`Security` changelog entry.
 4. PR into `main`, build green, merge with a merge commit (no `--delete-branch` yet).
@@ -408,9 +409,9 @@ For an assigned task (an explicit plan ID or issue, or "take the next task" when
 
 The agent must not approve its own changes to its own guardrails or to the security model:
 
-- Changes to `AGENTS.md`, `docs/WORKFLOW.md`, `docs/SECURITY.md`, `docs/QA-STANDARDS.md`, `scripts/check.sh`, `scripts/ai-commit.sh`, `scripts/cleanup-task.sh`, `scripts/plan-check.sh`, `.github/` (workflows, templates), `.gitignore` rules for private data.
+- Changes to `AGENTS.md`, `docs/WORKFLOW.md`, `docs/SECURITY.md`, `docs/QA-STANDARDS.md`, `scripts/check.sh`, `scripts/ai-commit.sh`, `scripts/cleanup-task.sh`, `scripts/plan-check.sh`, `scripts/plan-report.sh`, `scripts/verify.py`, `scripts/quick.sh`, `scripts/qa.conf`, `scripts/hooks/`, `.claude/settings.json`, `.github/` (workflows, templates), `.gitignore` rules for private data.
 - Any T-Sec tier change (QA-STANDARDS section 2), any change to `docs/architecture/principles.md`, accepting an ADR, adding a C dependency or a `cargo deny` exception, adding `unsafe`.
-- Changes to the plan's goals, scope, phases or milestones (`docs/plan/PLAN.md`) that were not agreed with the maintainer in chat. Epic and sub-task bookkeeping is not held.
+- Changes to the plan's goals, scope, phases or milestones (`docs/project-plan.md`, `plan/`) that were not agreed with the maintainer in chat. Epic and sub-task bookkeeping is not held.
 - Anything that changes a security default or a policy rule's default.
 
 The maintainer's "ok" in chat releases the hold for that PR. (The agent acts through the maintainer's GitHub account, so this hold is a rule the agent follows, not something GitHub can enforce; a separate bot account and CODEOWNERS can enforce it later.)

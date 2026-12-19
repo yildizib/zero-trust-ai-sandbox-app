@@ -1,5 +1,6 @@
 # --- AI tooling / agent state (local only) ---
-.claude/
+.claude/settings.local.json
+.claude/worktrees/
 .claude-mem/
 .mem/
 .serena/
@@ -61,3 +62,12 @@ coverage/
 
 # generated reports (scripts/plan-report.sh)
 reports/
+
+# --- devflow kit (local output, see docs/qa/ and docs/workflow/session-handoff.md) ---
+logs/*
+!logs/.gitkeep
+!logs/qa/
+logs/qa/*
+!logs/qa/.gitkeep
+plan/STATUS.md
+__pycache__/
