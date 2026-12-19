@@ -57,7 +57,7 @@ Tauri 2 · Rust core and plugins (platform-independent, pure-Rust preferred) · 
 ```
 docs/
   brainstorm/                # zero_trust_ai_sandbox.md (design doc, Turkish) + wireframes/
-  architecture/              # principles, overview, ADRs (decisions/)
+  architecture/              # principles, overview, ADRs (adr/)
   plan/                      # PLAN.md, TASKS.md (epics), epics/<ID>-<slug>/ (plan, tasks, evidence)
   WORKFLOW.md                # issues, branches, worktrees, PRs, releases
   CODING.md                  # naming, style, language rules
@@ -132,7 +132,7 @@ Tauri 2 · Rust core ve plugin'ler (platformdan bağımsız, saf Rust öncelikli
 ```
 docs/
   brainstorm/                # zero_trust_ai_sandbox.md (tasarım dokümanı, Türkçe) + wireframes/
-  architecture/              # ilkeler, genel bakış, mimari kararlar (decisions/)
+  architecture/              # ilkeler, genel bakış, mimari kararlar (adr/)
   plan/                      # PLAN.md, TASKS.md (epic'ler), epics/<ID>-<slug>/ (plan, task, kanıt)
   WORKFLOW.md                # issue, branch, worktree, PR, release akışı
   CODING.md                  # isimlendirme, stil, dil kuralları
