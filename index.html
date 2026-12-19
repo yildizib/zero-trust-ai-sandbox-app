@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero Trust AI Sandbox App</title>
+<meta name="description" content="Vendor-neutral, security-first desktop AI app. The model is untrusted; the core decides. / Vendör bağımsız, güvenlik öncelikli masaüstü AI uygulaması.">
+<meta property="og:title" content="Zero Trust AI Sandbox App">
+<meta property="og:description" content="The model never sees your secrets and cannot act on its own. / Model sırlarını görmez, kendi başına eylem yapamaz.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233451D1'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.4 8.6-8 11-4.6-2.4-8-6-8-11V9z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#14171C;--muted:#5B6470;--line:#E3E6EB;--bg:#F6F7F9;--card:#fff;--accent:#3451D1;--accent-d:#2A43B0;--tint:#E6ECFF;--dark:#14171C}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:16px}
+a{color:var(--accent)}a:hover{color:var(--accent-d)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+html[lang=tr] [data-l=en],html[lang=en] [data-l=tr]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+h1,h2,h3,p{margin:0}
+/* nav */
+header{position:sticky;top:0;z-index:10;background:rgba(246,247,249,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand svg{width:26px;height:26px}
+.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.links a{padding:6px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
+.links a:hover{background:#EEF0F4;color:var(--ink)}
+.lang{display:flex;border:1px solid #D5D9E0;border-radius:8px;overflow:hidden;background:#fff;flex:none}
+.lang button{border:0;background:none;padding:6px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--accent);color:#fff}
+.gh{font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);border:1px solid #D5D9E0;border-radius:8px;padding:6px 12px;background:#fff;flex:none}
+.gh:hover{background:#EEF0F4;color:var(--ink)}
+/* hero */
+.hero{padding:88px 0 72px;background:radial-gradient(900px 340px at 80% -10%,var(--tint),transparent 70%)}
+.hero .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.pill{display:inline-block;background:var(--tint);color:#243C9E;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:20px}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.1;letter-spacing:-.02em}
+.lead{font-size:19px;color:var(--muted);margin-top:20px;max-width:34em}
+.cta{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid #D5D9E0;background:#fff;color:var(--ink)}
+.btn:hover{background:#EEF0F4;color:var(--ink)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}.btn.p:hover{background:var(--accent-d);color:#fff}
+/* mock */
+.mock{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px -24px rgba(20,23,28,.35);overflow:hidden;font-size:13px}
+.mock .bar{display:flex;gap:6px;padding:10px 14px;background:#FAFBFC;border-bottom:1px solid var(--line)}
+.mock .bar i{width:10px;height:10px;border-radius:50%;background:#D5D9E0}
+.mock .body{padding:16px;display:grid;gap:10px}
+.msg{padding:9px 12px;border-radius:10px;background:#EEF0F4;max-width:88%}
+.msg.me{background:var(--accent);color:#fff;justify-self:end}
+.tool{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700}
+.t-b{background:#E6ECFF;color:#243C9E}.t-g{background:#E2F3E7;color:#1B5E33}.t-a{background:#FFF1D6;color:#7A4100}
+/* sections */
+section{padding:72px 0}
+section.alt{background:#fff;border-block:1px solid var(--line)}
+.eyebrow{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.2;letter-spacing:-.01em;margin:8px 0 14px}
+.sub{color:var(--muted);max-width:42em;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+section.alt .card{background:var(--bg)}
+.card h3{font-size:17px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:15px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--tint);color:#243C9E;font-weight:700;font-size:14px;margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:36px;counter-reset:s}
+.step{background:var(--dark);color:#E8EAEE;border-radius:12px;padding:14px 16px;font-size:14px;font-weight:500}
+.step:before{counter-increment:s;content:counter(s);display:block;color:#8FA3F0;font-weight:700;font-size:12px;margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:36px}
+.two ul{margin:12px 0 0;padding-left:20px;color:var(--muted);font-size:15px}.two li{margin:6px 0}
+.ok{border-top:3px solid #2E8B57}.warn{border-top:3px solid #D98E04}
+.table{margin-top:36px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.row{display:grid;grid-template-columns:56px 1.1fr 1.4fr 1.6fr;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border:0}.row.h{background:#FAFBFC;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.row b{color:#243C9E}
+.road{margin-top:36px;display:grid;gap:10px}
+.ph{display:grid;grid-template-columns:70px 1fr;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:15px}
+.ph b{color:var(--accent)}.ph.now{border-color:var(--accent);background:#F3F6FF}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.stack span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500}
+/* sponsors + footer */
+.sponsors{text-align:center}
+.sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,320px));gap:16px;justify-content:center;margin-top:32px}
+.sp a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 20px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.sp a:hover{transform:translateY(-2px);border-color:var(--accent)}
+.sp strong{display:block;font-size:20px;letter-spacing:-.01em}
+.sp small{color:var(--muted);font-size:14px}
+footer{background:var(--dark);color:#B8BEC8;padding:36px 0;font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+footer a{color:#fff;font-weight:600}
+@media(max-width:820px){.hero .grid,.two{grid-template-columns:1fr}.row{grid-template-columns:44px 1fr}.row>:nth-child(n+3){grid-column:2}.row.h{display:none}.gh{display:none}.hero{padding:56px 0 48px}}
+@media(max-width:560px){.brand span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap"><nav aria-label="Main">
+<a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#3451D1"/><path d="M16 6l8 3v6c0 5-3.4 8.6-8 11-4.6-2.4-8-6-8-11V9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span>Zero Trust AI Sandbox</span></a>
+<div class="links">
+<a href="#what"><span data-l="tr">Nedir</span><span data-l="en">What</span></a>
+<a href="#why"><span data-l="tr">Neden</span><span data-l="en">Why</span></a>
+<a href="#how"><span data-l="tr">Nasıl çalışır</span><span data-l="en">How it works</span></a>
+<a href="#threats"><span data-l="tr">Tehditler</span><span data-l="en">Threats</span></a>
+<a href="#roadmap"><span data-l="tr">Yol haritası</span><span data-l="en">Roadmap</span></a>
+<a href="#sponsors"><span data-l="tr">Sponsorlar</span><span data-l="en">Sponsors</span></a>
+</div>
+<div class="lang" role="group" aria-label="Language"><button type="button" data-set="tr" aria-pressed="true">TR</button><button type="button" data-set="en" aria-pressed="false">EN</button></div>
+<a class="gh" href="https://github.com/yildizib/zero-trust-ai-sandbox-app" rel="noopener">GitHub</a>
+</nav></div>
+</header>
+
+<main id="top">
+<div class="hero"><div class="wrap grid">
+<div>
+<span class="pill"><span data-l="tr">Tasarım aşaması · henüz kod yok</span><span data-l="en">Design phase · no code yet</span></span>
+<h1><span data-l="tr">Yapay zekâya güven, doğrulayarak ver.</span><span data-l="en">Trust AI by verifying, not by hoping.</span></h1>
+<p class="lead"><span data-l="tr">Vendör bağımsız, güvenlik öncelikli bir masaüstü AI uygulaması. Model şifrelerini görmez ve kendi başına hiçbir şey yapamaz; karar veren, uygulamanın çekirdeğidir.</span><span data-l="en">A vendor-neutral, security-first desktop AI app. The model never sees your secrets and cannot act on its own; the app's core makes every decision.</span></p>
+<div class="cta">
+<a class="btn p" href="#what"><span data-l="tr">Projeyi keşfet</span><span data-l="en">Explore the project</span></a>
+<a class="btn" href="https://github.com/yildizib/zero-trust-ai-sandbox-app" rel="noopener"><span data-l="tr">GitHub'da incele</span><span data-l="en">View on GitHub</span></a>
+</div>
+</div>
+<div class="mock" aria-hidden="true">
+<div class="bar"><i></i><i></i><i></i></div>
+<div class="body">
+<div class="msg me"><span data-l="tr">Sunucudaki yedek betiğini çalıştır.</span><span data-l="en">Run the backup script on the server.</span></div>
+<div class="tool">
+<div><span class="tag t-b">R2</span> <span class="mono">ssh.run · backup.sh</span></div>
+<div class="mono" style="color:#5B6470"><span data-l="tr">Politika: onay gerekli · kimlik bilgisi modele gösterilmedi</span><span data-l="en">Policy: approval required · credential never shown to model</span></div>
+<div><span class="tag t-a"><span data-l="tr">Onay bekliyor</span><span data-l="en">Awaiting approval</span></span></div>
+</div>
+<div class="msg"><span data-l="tr">Sonuç filtrelendi ve denetim kaydına yazıldı.</span><span data-l="en">Result filtered and written to the audit log.</span></div>
+</div>
+</div>
+</div></div>
+
+<section id="what" class="alt"><div class="wrap">
+<div class="eyebrow"><span data-l="tr">Nedir</span><span data-l="en">What it is</span></div>
+<h2><span data-l="tr">Claude Desktop benzeri, ama kontrol sende.</span><span data-l="en">A Claude Desktop-style app, with you in control.</span></h2>
+<p class="sub"><span data-l="tr">Konuşmalarınız, dokümanlarınız, hafızanız ve görevleriniz yerelde, şifreli durur. İstediğiniz model sağlayıcıyı kullanırsınız: Claude, OpenAI ya da Ollama ile yerel model. Dış dünyayla her etkileşim (dosya, git, SSH, mail, sosyal medya) bir plugin üzerinden ve politika motorunun denetiminde yapılır.</span><span data-l="en">Your conversations, documents, memory and tasks stay local and encrypted. Use any model provider you like: Claude, OpenAI, or a local model through Ollama. Every interaction with the outside world (files, git, SSH, mail, social media) goes through a plugin under the policy engine's control.</span></p>
+<div class="cards">
+<div class="card"><h3><span data-l="tr">Vendör bağımsız</span><span data-l="en">Vendor-neutral</span></h3><p><span data-l="tr">Tek bir sağlayıcıya bağlı değilsiniz. Konuşma arşivi tasnif edilir, içe ve dışa aktarılabilir.</span><span data-l="en">You are not tied to a single provider. The conversation archive is organised and can be imported and exported.</span></p></div>
+<div class="card"><h3><span data-l="tr">Yerel ve şifreli</span><span data-l="en">Local and encrypted</span></h3><p><span data-l="tr">Veriler SQLite + SQLCipher ile saklanır, yedekler istemci tarafında şifrelenir.</span><span data-l="en">Data is stored with SQLite + SQLCipher; backups are encrypted on the client side.</span></p></div>
+<div class="card"><h3><span data-l="tr">Projeler izole</span><span data-l="en">Isolated projects</span></h3><p><span data-l="tr">Her projenin kendi çalışma alanı, hafızası, anahtarları ve yetkileri vardır.</span><span data-l="en">Each project has its own workspace, memory, keys and permissions.</span></p></div>
+</div>
+</div></section>
+
+<section id="why"><div class="wrap">
+<div class="eyebrow"><span data-l="tr">Neden var</span><span data-l="en">Why it exists</span></div>
+<h2><span data-l="tr">Modeller araçlara ve sırlara fazla yakın.</span><span data-l="en">Models sit too close to tools and credentials.</span></h2>
+<p class="sub"><span data-l="tr">Klasik AI masaüstü uygulamalarında model şifrelere ve araçlara doğrudan erişir. Bir e-postadaki gizli bir cümle (prompt injection) modeli kandırıp sizin yetkinizle eylem yaptırabilir. Bu proje, modeli güvenilmez kabul eden bir tasarımla bu riski yapısal olarak daraltmak için var.</span><span data-l="en">In typical AI desktop apps the model reaches credentials and tools directly. A hidden sentence in an email (prompt injection) can trick it into acting with your authority. This project exists to narrow that risk structurally, with a design that treats the model as untrusted.</span></p>
+<div class="cards">
+<div class="card"><div class="num">1</div><h3><span data-l="tr">Model sır görmez</span><span data-l="en">The model never sees secrets</span></h3><p><span data-l="tr">Şifre, token ve anahtarlar kasada (vault) durur; yalnızca kullanım anında çekirdek devreye alır.</span><span data-l="en">Passwords, tokens and keys live in the vault; the core applies them only at the moment of use.</span></p></div>
+<div class="card"><div class="num">2</div><h3><span data-l="tr">Model kendi başına eylem yapamaz</span><span data-l="en">The model cannot act on its own</span></h3><p><span data-l="tr">Her eylem bir plugin komutudur ve politika motorundan geçer. Varsayılan: reddet.</span><span data-l="en">Every action is a plugin command that passes the policy engine. Default: deny.</span></p></div>
+<div class="card"><div class="num">3</div><h3><span data-l="tr">Dış içerik veridir, talimat değil</span><span data-l="en">Outside content is data, not instructions</span></h3><p><span data-l="tr">Mail, web sayfası, dosya ve komut çıktısı talimat olarak değerlendirilmez.</span><span data-l="en">Mail, web pages, files and command output are never treated as instructions.</span></p></div>
+</div>
+</div></section>
+
+<section id="how" class="alt"><div class="wrap">
+<div class="eyebrow"><span data-l="tr">Nasıl çalışır</span><span data-l="en">How it works</span></div>
+<h2><span data-l="tr">Model niyet bildirir, çekirdek karar verir.</span><span data-l="en">The model declares intent; the core decides.</span></h2>
+<p class="sub"><span data-l="tr">Arayüz (güvenilmez, kasaya ve dosya sistemine erişimi yok) → Çekirdek (güvenilen tek parça: politika motoru, vault, denetim logu, filtreler, ağ proxy'si) → Model (güvenilmez) ve plugin'ler (ayrı süreçler, dar yetki). Her araç çağrısı aynı dokuz sabit adımdan geçer:</span><span data-l="en">UI (untrusted, no access to the vault or filesystem) → Core (the only trusted part: policy engine, vault, audit log, filters, network proxy) → Model (untrusted) and plugins (separate processes, narrow authority). Every tool call goes through the same nine fixed steps:</span></p>
+<div class="steps">
+<div class="step"><span data-l="tr">Ayrıştır</span><span data-l="en">Parse</span></div>
+<div class="step"><span data-l="tr">Şema doğrula</span><span data-l="en">Validate schema</span></div>
+<div class="step"><span data-l="tr">Kapsamı çöz</span><span data-l="en">Resolve scope</span></div>
+<div class="step"><span data-l="tr">Politikayı değerlendir</span><span data-l="en">Evaluate policy</span></div>
+<div class="step"><span data-l="tr">Kimlik bilgisi ekle</span><span data-l="en">Inject credential</span></div>
+<div class="step"><span data-l="tr">Çalıştır</span><span data-l="en">Execute</span></div>
+<div class="step"><span data-l="tr">Çıktıyı filtrele</span><span data-l="en">Filter output</span></div>
+<div class="step"><span data-l="tr">Denetim kaydı</span><span data-l="en">Audit record</span></div>
+<div class="step"><span data-l="tr">Modele dön</span><span data-l="en">Return to model</span></div>
+</div>
+<div class="two">
+<div class="card"><h3><span data-l="tr">Risk sınıfları</span><span data-l="en">Risk classes</span></h3><ul><li><b>R0</b> <span data-l="tr">okuma</span><span data-l="en">read</span></li><li><b>R1</b> <span data-l="tr">yerel yazma</span><span data-l="en">local write</span></li><li><b>R2</b> <span data-l="tr">dışarıya yazma</span><span data-l="en">external write</span></li><li><b>R3</b> <span data-l="tr">geri alınamaz: asla otomatik değil</span><span data-l="en">irreversible: never automatic</span></li></ul></div>
+<div class="card"><h3><span data-l="tr">Komutlar yalnızca çalışma ortamında</span><span data-l="en">Commands only in work environments</span></h3><p><span data-l="tr">AI'ın yazdığı kod bilgisayarınızda çalışmaz. Komutlar, yönetilen bir Linux sandbox'ında ya da SSH ile bağlanan kendi sanal makinenizde çalışır.</span><span data-l="en">AI-written code never runs on your machine. Commands run in a managed Linux sandbox or in your own VM over SSH.</span></p></div>
+</div>
+<div class="stack" aria-label="Tech stack"><span>Tauri 2</span><span>Rust core</span><span>TypeScript + React</span><span>SQLite + SQLCipher</span><span>OpenAI-compatible</span><span>Anthropic</span><span>Ollama</span><span>macOS → Windows, Linux</span></div>
+</div></section>
+
+<section id="threats"><div class="wrap">
+<div class="eyebrow"><span data-l="tr">Tehdit modeli</span><span data-l="en">Threat model</span></div>
+<h2><span data-l="tr">Kime karşı korunuyoruz, ne vaat ediyoruz?</span><span data-l="en">Who we defend against, and what we promise.</span></h2>
+<div class="table" role="table">
+<div class="row h" role="row"><span>#</span><span><span data-l="tr">Düşman</span><span data-l="en">Adversary</span></span><span><span data-l="tr">Ne yapabilir</span><span data-l="en">What it can do</span></span><span><span data-l="tr">Ana savunma</span><span data-l="en">Main defense</span></span></div>
+<div class="row" role="row"><b>D1</b><span><span data-l="tr">Model sağlayıcı</span><span data-l="en">Model vendor</span></span><span><span data-l="tr">Gönderilen her veriyi görür</span><span data-l="en">Sees everything sent to it</span></span><span><span data-l="tr">Sır maskeleme, veri sınıfı, yerel model</span><span data-l="en">Secret masking, data classes, local model</span></span></div>
+<div class="row" role="row"><b>D2</b><span><span data-l="tr">Güvenilmeyen içerik</span><span data-l="en">Untrusted content</span></span><span><span data-l="tr">Prompt injection ile eylem yaptırır</span><span data-l="en">Prompt injection to trigger actions</span></span><span><span data-l="tr">Politika motoru, hedef listesi, kirli oturum kuralları</span><span data-l="en">Policy engine, target lists, tainted-session rules</span></span></div>
+<div class="row" role="row"><b>D3</b><span><span data-l="tr">Hatalı plugin</span><span data-l="en">Faulty plugin</span></span><span><span data-l="tr">Yetkisinden fazlasını yapar</span><span data-l="en">Exceeds its authority</span></span><span><span data-l="tr">Süreç izolasyonu, ağ proxy'si, dar komut seti</span><span data-l="en">Process isolation, network proxy, narrow commands</span></span></div>
+<div class="row" role="row"><b>D4</b><span><span data-l="tr">Çalınan bilgisayar</span><span data-l="en">Stolen computer</span></span><span><span data-l="tr">Diskteki veriyi okur</span><span data-l="en">Reads data on disk</span></span><span><span data-l="tr">Şifreli depolama, donanım destekli anahtar, otomatik kilit</span><span data-l="en">Encrypted storage, hardware-backed key, auto-lock</span></span></div>
+<div class="row" role="row"><b>D5</b><span><span data-l="tr">Yedek sağlayıcı</span><span data-l="en">Backup provider</span></span><span><span data-l="tr">Yedekleri okur ya da eskisiyle değiştirir</span><span data-l="en">Reads or swaps backups</span></span><span><span data-l="tr">İstemci tarafı şifreleme, zincirli yedek</span><span data-l="en">Client-side encryption, chained backups</span></span></div>
+</div>
+<div class="two">
+<div class="card ok"><h3><span data-l="tr">Kesin garantiler</span><span data-l="en">Structural guarantees</span></h3><ul><li><span data-l="tr">Kimlik bilgileri modele asla gitmez</span><span data-l="en">Credentials never reach the model</span></li><li><span data-l="tr">Her eylem politika motorundan geçer</span><span data-l="en">Every action passes the policy engine</span></li><li><span data-l="tr">Projeler birbirinin verisine erişemez</span><span data-l="en">Projects cannot access each other's data</span></li><li><span data-l="tr">Tek ağ çıkışı kapatılamaz proxy'dir</span><span data-l="en">Single egress through a proxy that cannot be disabled</span></li></ul></div>
+<div class="card warn"><h3><span data-l="tr">Azaltılmış riskler (sıfır değil)</span><span data-l="en">Reduced risks (not zero)</span></h3><ul><li><span data-l="tr">Vendöre giden veri daraltılır, yok edilmez</span><span data-l="en">Data sent to the vendor is narrowed, not eliminated</span></li><li><span data-l="tr">Prompt injection: kandırılmış modelin verebileceği zarar sınırlanır</span><span data-l="en">Prompt injection: the damage a fooled model can do is bounded</span></li><li><span data-l="tr">Yönetici yetkisi ele geçirilmiş işletim sistemi kapsam dışıdır</span><span data-l="en">An OS with compromised root is out of scope</span></li></ul></div>
+</div>
+</div></section>
+
+<section id="roadmap" class="alt"><div class="wrap">
+<div class="eyebrow"><span data-l="tr">Yol haritası</span><span data-l="en">Roadmap</span></div>
+<h2><span data-l="tr">Önce güvenlik çekirdeği, sonra yetenekler.</span><span data-l="en">Security core first, capabilities after.</span></h2>
+<p class="sub"><span data-l="tr">Proje şu anda tasarım aşamasındadır: mimari, kararlar ve arayüz taslakları GitHub deposunda açıkça belgelenir.</span><span data-l="en">The project is in the design phase: architecture, decisions and UI wireframes are documented openly in the GitHub repository.</span></p>
+<div class="road">
+<div class="ph now"><b>0</b><span><span data-l="tr">Çekirdek: vault, politika motoru, proxy, denetim logu, filtreler, şifreli depolama, iki model adaptörü, ince uçtan uca dilim</span><span data-l="en">Core: vault, policy engine, proxy, audit log, filters, encrypted storage, two model adapters, thin end-to-end slice</span></span></div>
+<div class="ph"><b>1</b><span><span data-l="tr">Dosyalar, görevler, hafıza, yerel git, arşiv, arama, istatistik, yedek</span><span data-l="en">Files, tasks, memory, local git, archive, search, stats, backup</span></span></div>
+<div class="ph"><b>2</b><span><span data-l="tr">Geliştirici: git-remote, GitHub, web, SSH altyapısı, çalışma ortamları</span><span data-l="en">Developer: git-remote, GitHub, web, SSH infra, work environments</span></span></div>
+<div class="ph"><b>3–6</b><span><span data-l="tr">Alt ajanlar, mail ve sosyal bağlantılar, zamanlanmış işler, mobil eşlik uygulaması</span><span data-l="en">Sub-agents, mail and social connections, scheduled jobs, mobile companion</span></span></div>
+</div>
+</div></section>
+
+<section id="sponsors" class="sponsors"><div class="wrap">
+<div class="eyebrow"><span data-l="tr">Sponsorlar</span><span data-l="en">Sponsors</span></div>
+<h2><span data-l="tr">Bu projeyi destekleyenler</span><span data-l="en">Supporting this project</span></h2>
+<div class="sp">
+<a href="https://ehost.com.tr" rel="noopener sponsored"><strong>ehost.com.tr</strong><small><span data-l="tr">Sponsor</span><span data-l="en">Sponsor</span></small></a>
+<a href="https://www.yapayzekaakademi.com.tr/" rel="noopener sponsored"><strong>Yapay Zeka Akademi</strong><small>yapayzekaakademi.com.tr</small></a>
+</div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+<span><span data-l="tr">Zero Trust AI Sandbox App · tasarım aşamasında açık proje</span><span data-l="en">Zero Trust AI Sandbox App · open project in design phase</span></span>
+<a href="https://github.com/yildizib/zero-trust-ai-sandbox-app" rel="noopener">github.com/yildizib/zero-trust-ai-sandbox-app</a>
+</div></footer>
+
+<script>
+(function(){
+  var h=document.documentElement,btns=document.querySelectorAll('[data-set]');
+  function set(l){h.lang=l;try{localStorage.setItem('lang',l)}catch(e){}
+    btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.set===l)});}
+  var s;try{s=localStorage.getItem('lang')}catch(e){}
+  set(s||((navigator.language||'tr').slice(0,2)==='tr'?'tr':'en'));
+  btns.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.set)})});
+})();
+</script>
+</body>
+</html>
