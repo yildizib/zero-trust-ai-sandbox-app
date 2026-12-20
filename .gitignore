@@ -65,3 +65,6 @@ reports/
 # devflow QA reports
 docs/logs/qa/*
 !docs/logs/qa/.gitkeep
+
+# session handoff file, local only (.devflow/workflow/session-handoff.md)
+docs/plan/STATUS.md
