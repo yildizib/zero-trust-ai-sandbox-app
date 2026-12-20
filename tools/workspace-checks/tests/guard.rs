@@ -477,9 +477,22 @@ fn E01_C38_the_rules_that_stay_closed_are_still_closed() {
         fs::read_to_string(sandbox.repo.join(".devflow/scripts/hooks/claude-guard.py")).unwrap();
     assert!(guard.contains("it changes the agent's own rules"));
     assert!(guard.contains(r"\.github/|\.devflow/"));
-    // Tags and releases: no grant manages their ask rules, and the project's settings keep them.
-    let settings = fs::read_to_string(workspace_root().join(".claude/settings.json")).unwrap();
-    assert!(settings.contains("Bash(git tag:*)") && settings.contains("Bash(gh release:*)"));
+    // Tags and releases: no grant manages them. (`.claude/` is not in the repository, so its file is not read.)
+    let grants = Command::new("python3")
+        .arg(sandbox.repo.join(".devflow/scripts/grants.py"))
+        .output()
+        .unwrap();
+    let listed = String::from_utf8_lossy(&grants.stdout);
+    let names: Vec<&str> = listed
+        .lines()
+        .filter_map(|l| l.split_whitespace().next())
+        .collect();
+    assert!(
+        !names
+            .iter()
+            .any(|n| n.contains("tag") || n.contains("release")),
+        "{names:?}"
+    );
     assert_eq!(sandbox.guard("gh release create v1.0.0"), Outcome::Ask);
     assert_eq!(
         sandbox.guard("python3 .devflow/scripts/grants.py grant push"),
