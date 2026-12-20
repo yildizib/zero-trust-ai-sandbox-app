@@ -2,10 +2,10 @@
 id: T03
 epic: E01
 title: Define the shared types
-status: in_progress
+status: completed
 issue: 75
 branch: feature/75/shared-types
-pr:
+pr: 84
 ---
 ## Goal
 All modules use one set of identifiers and one event envelope, with room for later phases.
