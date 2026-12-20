@@ -3,6 +3,7 @@
 
 Run by pre-commit. Looks only at added lines and never prints the value it found.
 Exceptions: PRIVACY_ALLOW in .devflow/qa.conf (a regular expression matched against the found text).
+PRIVACY_SKIP_PATHS: folders that are not scanned, space-separated and relative to the project root (vendored third-party code).
 """
 import os, re, subprocess, sys
 
@@ -44,8 +45,11 @@ def main():
     except re.error as e:
         print("BLOCKED: PRIVACY_ALLOW in .devflow/qa.conf is not a valid regular expression (%s)." % e, file=sys.stderr)
         return 1
+    skipped = tuple(p.strip("/") + "/" for p in os.environ.get("PRIVACY_SKIP_PATHS", "").split() if p.strip("/"))
     found = []
     for name, number, text in added_lines():
+        if skipped and name.startswith(skipped):
+            continue
         for what, pattern in PATTERNS:
             if any(not (allowed and allowed.search(m.group(0))) for m in pattern.finditer(text)):
                 found.append("  %s:%d: %s" % (name, number, what))

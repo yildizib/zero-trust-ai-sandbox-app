@@ -3,7 +3,7 @@ id: T05
 epic: E01
 title: Set up the quality checks
 status: created
-issue:
+issue: 77
 branch:
 pr:
 ---

@@ -3,7 +3,7 @@ id: T07
 epic: E01
 title: Create the desktop shell
 status: created
-issue:
+issue: 79
 branch:
 pr:
 ---

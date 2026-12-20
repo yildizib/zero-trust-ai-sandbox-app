@@ -68,3 +68,6 @@ docs/logs/qa/*
 
 # session handoff file, local only (.devflow/workflow/session-handoff.md)
 docs/plan/STATUS.md
+
+# vendored dependencies are complete, whatever the patterns above say
+!vendor/**

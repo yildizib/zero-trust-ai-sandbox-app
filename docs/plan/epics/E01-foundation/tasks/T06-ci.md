@@ -3,7 +3,7 @@ id: T06
 epic: E01
 title: Add the CI workflow and platform builds
 status: created
-issue:
+issue: 78
 branch:
 pr:
 ---

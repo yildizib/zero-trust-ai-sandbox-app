@@ -16,7 +16,7 @@ if [ -n "$STAGED_SCAN" ]; then
   bash -c "$STAGED_SCAN" || { echo "BLOCKED: the secrets scan reported a finding. Remove it; a secret that has been committed once is considered compromised." >&2; exit 1; }
 fi
 # Local paths, personal e-mail addresses and private keys never enter the repo (works without a secret scanner).
-PRIVACY_ALLOW="${PRIVACY_ALLOW:-}" python3 .devflow/scripts/hooks/privacy-scan.py || exit 1
+PRIVACY_ALLOW="${PRIVACY_ALLOW:-}" PRIVACY_SKIP_PATHS="${PRIVACY_SKIP_PATHS:-}" python3 .devflow/scripts/hooks/privacy-scan.py || exit 1
 # Proof of testing: .devflow/scripts/quick.sh must have been green on exactly the content being committed.
 # Skipped when the project has no quick test yet, for commits that change only documentation (.md), docs/plan/ or
 # the kit state (.devflow/version, .devflow/manifest.tsv), and while a rebase, merge or cherry-pick is replaying content that was checked when it was first committed.

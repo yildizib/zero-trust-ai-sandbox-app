@@ -3,7 +3,7 @@ id: T04
 epic: E01
 title: Define the ports and test fakes
 status: created
-issue:
+issue: 76
 branch:
 pr:
 ---
