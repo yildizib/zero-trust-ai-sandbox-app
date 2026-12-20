@@ -2,10 +2,10 @@
 id: T04
 epic: E01
 title: Define the ports and test fakes
-status: in_progress
+status: completed
 issue: 76
 branch: feature/76/ports-and-fakes
-pr:
+pr: 85
 ---
 ## Goal
 Every module can be tested alone against fake neighbours.
