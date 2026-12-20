@@ -11,6 +11,8 @@ export default defineConfig({
   build: { outDir: "dist", emptyOutDir: true },
   test: {
     environment: "node",
+    // The first type-aware lint of the boundary tests takes seconds on a slow runner.
+    testTimeout: 60_000,
     include: ["src/**/*.test.ts"],
     reporters: ["default", "junit"],
     outputFile: { junit },

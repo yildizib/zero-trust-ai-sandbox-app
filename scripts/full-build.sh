@@ -2,7 +2,7 @@
 # Full builds and core tests for every platform. Full QA runs it (BUILD_CMD and REGRESSION_CMD in
 # .devflow/qa.conf); it runs on the developer's Mac, once per epic, not on pull requests.
 #
-#   scripts/full-build.sh build [macos|linux|windows ...]   release build of macOS (with the desktop shell) and of
+#   scripts/full-build.sh build [macos|linux|windows ...]   release build of macOS (the interface, then the desktop shell) and of
 #                                                          the core on Linux, type check of the core for Windows
 #   scripts/full-build.sh tests [macos|linux ...]          core tests on macOS and on Linux
 #
@@ -14,7 +14,7 @@ cd "$(dirname "$0")/.." || exit 2
 
 IMAGE=${FULL_BUILD_IMAGE:-rust:1.97-slim}
 VOLUME=${FULL_BUILD_VOLUME:-zero-trust-ai-sandbox-linux-target}
-# The tools of the build are not core; their tests run in the quick layer and on every pull request.
+# The tools of the build are not core; their tests run in the quick layer, on `develop` after a merge.
 CORE_TESTS="--workspace --exclude workspace-checks --exclude task-check"
 # The desktop shell is a macOS application (E01-T07): Linux and Windows build and test the core only, which also
 # needs none of the system libraries of the web view.
@@ -39,12 +39,13 @@ failed=0
 step() {
   local name=$1; shift
   echo "== $name: $*"
-  if "$@"; then echo "PASS $name"; else echo "FAIL $name"; failed=1; fi
+  if "$@"; then echo "PASS $name"; else echo "FAIL $name"; failed=1; return 1; fi
 }
 
 for platform in $platforms; do
   case "$mode:$platform" in
-    build:macos)   step macos-build cargo build --workspace --release --locked ;;
+    # The shell embeds the built interface: without it the build would hold a placeholder page (E01-C42).
+    build:macos)   step ui-build pnpm --dir ui build && step macos-build cargo build --workspace --release --locked ;;
     build:linux)   step linux-build in_linux cargo build --workspace $SHELL_CRATE --release --locked ;;
     build:windows) step windows-build cargo check --workspace $SHELL_CRATE --target x86_64-pc-windows-msvc --locked ;;
     tests:macos)   step macos-tests cargo test $CORE_TESTS --locked ;;
