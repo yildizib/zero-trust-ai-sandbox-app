@@ -2,10 +2,10 @@
 id: T06
 epic: E01
 title: Add the CI workflow and platform builds
-status: in_progress
+status: completed
 issue: 78
 branch: feature/78/ci-and-builds
-pr:
+pr: 87
 ---
 ## Goal
 A pull request shows quickly whether it may be merged; the full builds for all platforms run once per epic.
