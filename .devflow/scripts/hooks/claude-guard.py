@@ -12,10 +12,14 @@ approves. As a PostToolUse hook it reminds of the cleanup after a merge.
 The command is split into shell words, so text that merely mentions git (messages, PR bodies,
 heredocs) does not trigger, while subshells, env prefixes and `bash -c` are looked into.
 This catches mistakes, not determined evasion; the git hooks are the second layer.
+
+Local patch of this project (docs/devflow-local-patches.md), kit 0.8.0: gh-pages is protected like main and develop;
+the grants push, pr-close, pr-edit and issue-edit (grants.py) let a push of one feature branch and the closing, editing and
+commenting on a PR or issue that this session opened pass; the PostToolUse hook records what the session opened.
 """
 import json, os, re, shlex, subprocess, sys
 
-PROTECTED = ("main", "develop")
+PROTECTED = ("main", "develop", "gh-pages")  # gh-pages: local patch, docs/devflow-local-patches.md
 SEPARATOR = set("();&|\n")
 SHELLS = ("bash", "sh", "zsh")
 PREFIX_WORDS = {"if", "then", "else", "elif", "do", "while", "until", "!", "{", "time",
@@ -40,6 +44,7 @@ SETTINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", 
 AI_MODEL = re.compile(r"^AI-Model:[ \t]*(\S+)", re.M | re.I)
 
 ask_reason = None
+session_id = ""  # of the Claude Code session that runs the command; the proof of what it opened
 
 
 def block(reason):
@@ -177,13 +182,18 @@ def check_script(name, words):
         ask("cleanup.sh --apply deletes what it listed.")
 
 
-def cleanup_granted():
+def granted(*rules):
     """Granted means that the ask rules are gone (.devflow/scripts/grants.py)."""
     try:
         with open(SETTINGS, encoding="utf-8") as f:
-            return not any("cleanup.sh --apply" in r for r in json.load(f)["permissions"]["ask"])
+            ask_rules = json.load(f)["permissions"]["ask"]
+        return not any(rule in r for r in ask_rules for rule in rules)
     except (OSError, ValueError, KeyError, TypeError):
         return False
+
+
+def cleanup_granted():
+    return granted("cleanup.sh --apply")
 
 
 def check_group(tool, args):
@@ -232,7 +242,9 @@ def check_gh(args, cwd):
     global ask_reason
     words = [a for a in args if not a.startswith("-")]
     checks = {("issue", "create"): issue_create, ("issue", "close"): issue_close,
-              ("pr", "create"): pr_create, ("pr", "merge"): pr_merge}
+              ("pr", "create"): pr_create, ("pr", "merge"): pr_merge,
+              ("pr", "close"): pr_close, ("pr", "edit"): pr_edit, ("pr", "comment"): pr_comment,
+              ("issue", "edit"): issue_edit, ("issue", "comment"): issue_comment}
     for j in range(len(words) - 1):
         proof = checks.get((words[j], words[j + 1]))
         if proof:
@@ -298,6 +310,108 @@ def pr_merge(args, cwd):
         missing.append("it changes too many files to rule out a change of the agent's own rules")
     missing += [m for m in (plan_gap(cwd, head, pr), lost_models(args, cwd, pr)) if m]
     return "; ".join(missing)
+
+
+def opened_file(cwd):
+    common = git_out(cwd, "rev-parse", "--git-common-dir")
+    return os.path.join(cwd, common, "devflow-opened.json") if common else ""
+
+
+def opened(cwd, kind):
+    """Numbers of the PRs ('pr') or issues ('issue') that this session opened (PostToolUse, record())."""
+    try:
+        with open(opened_file(cwd), encoding="utf-8") as f:
+            return set(json.load(f).get(session_id, {}).get(kind, [])) if session_id else set()
+    except (OSError, ValueError, AttributeError):
+        return set()
+
+
+def record(data, command):
+    """After gh pr create or gh issue create: remember the number the session opened."""
+    cwd, output = data.get("cwd") or os.getcwd(), data.get("tool_response")
+    if isinstance(output, dict):
+        output = output.get("stdout") or ""
+    if not session_id or not isinstance(output, str):
+        return
+    try:
+        parts = list(segments(HEREDOC.sub(drop_heredoc, command.replace("\\\n", " "))))
+    except ValueError:
+        return
+    for words in parts:
+        words = words[command_start(words):]
+        if not words or os.path.basename(words[0]) != "gh" or words[1:3] not in (["pr", "create"], ["issue", "create"]):
+            continue
+        found = re.findall(r"github\.com/[^/\s]+/[^/\s]+/(pull|issues)/(\d+)", output)
+        path = opened_file(cwd)
+        if not (found and path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                state = json.load(f)
+        except (OSError, ValueError):
+            state = {}
+        mine = state.setdefault(session_id, {"pr": [], "issue": []})
+        for kind, number in found:
+            key = "pr" if kind == "pull" else "issue"
+            if int(number) not in mine[key]:
+                mine[key].append(int(number))
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+
+
+def flags_of(args, with_value):
+    """(positional words, option names); `--name=value` counts as `--name`. A value is skipped."""
+    positional, names, i = [], [], 0
+    while i < len(args):
+        a = args[i]
+        if a.startswith("-"):
+            name = a.split("=")[0] if a.startswith("--") else a
+            names.append(name)
+            if name in with_value and "=" not in a:
+                i += 1
+        else:
+            positional.append(a)
+        i += 1
+    return positional, names
+
+
+def own(args, cwd, kind, allowed, with_value):
+    """The number of a PR or issue of this session, or the reason why the command is not covered."""
+    positional, names = flags_of(args, with_value)
+    if len(positional) != 1 or not positional[0].isdigit():
+        return None, "the number of the %s must be named" % kind
+    if any(n not in allowed for n in names):
+        return None, "it uses an option beyond the ones this step covers (%s)" % ", ".join(sorted(set(names) - set(allowed)))
+    if int(positional[0]) not in opened(cwd, kind):
+        return None, "this session did not open %s %s" % (kind, positional[0])
+    return positional[0], None
+
+
+def pr_close(args, cwd):
+    number, why = own(args, cwd, "pr", {"--comment", "-c"}, {"--comment", "-c"})
+    if why:
+        return why
+    pr = gh_json(cwd, "pr", "view", number, "--json", "state,baseRefName,mergedAt")
+    if not isinstance(pr, dict) or pr.get("state") != "OPEN" or pr.get("mergedAt") or pr.get("baseRefName") != "develop":
+        return "the PR is not an open, unmerged PR into develop"
+
+
+def pr_edit(args, cwd):
+    return own(args, cwd, "pr", {"--title", "-t", "--body", "-b", "--body-file", "-F"},
+               {"--title", "-t", "--body", "-b", "--body-file", "-F"})[1]
+
+
+def pr_comment(args, cwd):
+    return own(args, cwd, "pr", {"--body", "-b", "--body-file", "-F"}, {"--body", "-b", "--body-file", "-F"})[1]
+
+
+def issue_edit(args, cwd):
+    return own(args, cwd, "issue", {"--title", "-t", "--body", "-b", "--body-file", "-F"},
+               {"--title", "-t", "--body", "-b", "--body-file", "-F"})[1]
+
+
+def issue_comment(args, cwd):
+    return own(args, cwd, "issue", {"--body", "-b", "--body-file", "-F"}, {"--body", "-b", "--body-file", "-F"})[1]
 
 
 def plan_gap(cwd, head, pr):
@@ -416,19 +530,26 @@ def skips_hooks(sub, args):
     return False
 
 
+SAFE_PUSH_FLAGS = {"-u", "--set-upstream", "-q", "--quiet", "-v", "--verbose", "--progress"}
+
+
 def check_push(args, current):
+    """Blocks what is never allowed; a push of one feature branch to origin passes only with the push grant."""
     global ask_reason
-    positional, i = [], 0
+    positional, plain, i = [], True, 0
     while i < len(args):
         a = args[i]
         if a.startswith("--force") or a == "--mirror" or re.match(r"^-[a-zA-Z]*f", a):
             block("force push is forbidden.")
         if a in ("--all", "--branches"):
-            block("no direct push to main/develop (%s includes them); push one branch and use a PR." % a)
+            block("no direct push to main/develop/gh-pages (%s includes them); push one branch and use a PR." % a)
         if a in ("-o", "--push-option", "--repo", "--receive-pack", "--exec"):
             i += 1
+            plain = False
         elif not a.startswith("-"):
             positional.append(a)
+        elif a not in SAFE_PUSH_FLAGS:
+            plain = False  # --tags, --delete, --follow-tags, ... stay a question
         i += 1
     refspecs = positional[1:]
     if not refspecs and "--tags" not in args:
@@ -440,7 +561,13 @@ def check_push(args, current):
         if target in ("HEAD", "@"):
             target = current
         if target in PROTECTED:
-            block("no direct push to main/develop; use a PR.")
+            block("no direct push to main/develop/gh-pages; use a PR.")
+    one_branch = len(refspecs) == 1 and ":" not in refspecs[0] and not refspecs[0].startswith("refs/")
+    branch = current if one_branch and refspecs[0] in ("HEAD", "@") else refspecs[0] if one_branch else ""
+    plain = plain and one_branch and len(positional) <= 2 and (positional[:1] in ([], ["origin"])) \
+        and bool(BRANCH_OK.fullmatch(branch or ""))
+    if plain and granted("git push"):
+        return
     ask_reason = "git push sends commits to the remote repository."
 
 
@@ -490,7 +617,10 @@ def main():
         command = data.get("tool_input", {}).get("command", "") or ""
     except Exception:
         sys.exit(2)
+    global session_id
+    session_id = str(data.get("session_id") or "")
     if data.get("hook_event_name") == "PostToolUse":
+        record(data, command)
         return remind(command)
     check(command, State(data.get("cwd") or os.getcwd()))
     if ask_reason:

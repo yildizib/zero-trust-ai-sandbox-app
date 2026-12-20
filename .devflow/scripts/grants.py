@@ -8,7 +8,8 @@
 grant and revoke are for the user, in their own terminal: the Claude guard blocks them for the agent,
 and they refuse to run without a terminal. A permission is granted when its ask rules are absent from
 .claude/settings.json. The guard (.devflow/scripts/hooks/claude-guard.py) still asks when the proof for a step
-is missing. No permission opens force push, protected branches, git push, tags or releases.
+is missing. No permission opens force push, protected branches (main, develop, gh-pages), tags or releases.
+(Local change, see docs/devflow-local-patches.md: the permissions push, pr-close, pr-edit and issue-edit.)
 """
 import json, os, sys
 
@@ -18,6 +19,13 @@ GRANTS = {
     "pr-open": ("open pull requests into develop", ["Bash(gh pr create:*)"]),
     "pr-merge": ("merge pull requests into develop", ["Bash(gh pr merge:*)"]),
     "issue-close": ("close issues whose PR is merged", ["Bash(gh issue close:*)"]),
+    "push": ("push one branch that is not main, develop or gh-pages to origin (no force, no delete, no tags, one ref)",
+             ["Bash(git push:*)"]),
+    "pr-close": ("close an open, unmerged PR into develop that this session opened", ["Bash(gh pr close:*)"]),
+    "pr-edit": ("edit the title or body of, and comment on, a PR that this session opened (never its base)",
+                ["Bash(gh pr edit:*)", "Bash(gh pr comment:*)"]),
+    "issue-edit": ("edit the title or body of, and comment on, an issue that this session opened",
+                   ["Bash(gh issue edit:*)", "Bash(gh issue comment:*)"]),
     "cleanup": ("delete what .devflow/scripts/cleanup.sh listed (merged branches, finished QA worktrees, TEMP_PATHS, "
                 "TEMP_DOCKER_IMAGES)",
                 ["Bash(.devflow/scripts/cleanup.sh --apply:*)", "Bash(./.devflow/scripts/cleanup.sh --apply:*)",
