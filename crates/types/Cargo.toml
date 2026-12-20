@@ -1,0 +1,7 @@
+[package]
+name = "types"
+description = "Shared identifiers and the event envelope. Depends on no other crate of the workspace."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true

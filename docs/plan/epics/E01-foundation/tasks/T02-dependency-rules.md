@@ -3,7 +3,7 @@ id: T02
 epic: E01
 title: Enforce the dependency rules
 status: created
-issue:
+issue: 74
 branch:
 pr:
 ---

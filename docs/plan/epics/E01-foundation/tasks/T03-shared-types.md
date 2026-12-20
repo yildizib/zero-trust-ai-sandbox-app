@@ -3,7 +3,7 @@ id: T03
 epic: E01
 title: Define the shared types
 status: created
-issue:
+issue: 75
 branch:
 pr:
 ---

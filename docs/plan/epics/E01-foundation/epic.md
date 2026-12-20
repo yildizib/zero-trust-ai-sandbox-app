@@ -1,8 +1,8 @@
 ---
 id: E01
 title: Foundation
-status: created
-issue:
+status: in_progress
+issue: 72
 ---
 ## Goal
 An empty but enforced skeleton: module borders, quality checks and the desktop shell exist before any feature does.

@@ -1,0 +1,7 @@
+[package]
+name = "eventlog"
+description = "Append-only event log of sessions and projects."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
