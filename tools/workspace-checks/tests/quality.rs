@@ -229,3 +229,117 @@ fn E01_C19_dependency_scan_passes_when_nothing_is_vulnerable() {
     let output = audit(CLEAN_LOCK);
     assert!(output.status.success(), "{}", text(&output));
 }
+
+/// The commit that added `vendor/`; issue 88 removed the folder, the history keeps it.
+const VENDOR_COMMIT: &str = "99649f5bb8b322d8fa48dc84f0eb57b68e6a513b";
+const CHECKSUM_FILE: &str = "vendor/example-1.0.0/.cargo-checksum.json";
+
+fn history_scan(folder: &Path, config: &Path) -> Output {
+    Command::new("gitleaks")
+        .args(["git", "--no-banner", "--redact", "--verbose", "--config"])
+        .arg(config)
+        .current_dir(folder)
+        .output()
+        .expect("start gitleaks")
+}
+
+/// Commits `content` as `file` in a new repository and scans it with the project's rules.
+/// With `as_vendor_commit` the exception names this commit instead of the real one.
+fn scan_of_commit(file: &str, content: &str, as_vendor_commit: bool) -> Output {
+    let temp = TempFolder::new("workspace-checks-history");
+    let repository = temp.0.join("repository");
+    let path = repository.join(file);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(&path, content).unwrap();
+    for arguments in [
+        &["init", "--quiet"][..],
+        &["add", "--all"],
+        &[
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+            "commit",
+            "--quiet",
+            "--message=Example",
+        ],
+    ] {
+        run(Command::new("git").args(arguments).current_dir(&repository));
+    }
+    let mut rules = fs::read_to_string(workspace_root().join(".gitleaks.toml")).unwrap();
+    if as_vendor_commit {
+        let head = Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(&repository)
+            .output()
+            .expect("read the commit");
+        assert!(
+            rules.contains(VENDOR_COMMIT),
+            "no exception for the vendor commit"
+        );
+        rules = rules.replace(VENDOR_COMMIT, String::from_utf8_lossy(&head.stdout).trim());
+    }
+    let config = temp.0.join("rules.toml");
+    fs::write(&config, rules).unwrap();
+    history_scan(&repository, &config)
+}
+
+/// A checksum list like the one of cargo: the file name looks like the name of a secret.
+fn checksum_list(value: &str) -> String {
+    format!("{{\"files\":{{\"src/token.rs\":\"{value}\"}}}}\n")
+}
+
+/// 64 hexadecimal digits, made at run time for the same reason as `fake_token`.
+fn fake_checksum() -> String {
+    (0..64)
+        .map(|index| char::from(b"0123456789abcdef"[(index * index + index / 3 + 5) % 16]))
+        .collect()
+}
+
+fn assert_reported(scan: &Output, case: &str) {
+    assert!(
+        !scan.status.success() && text(scan).contains("leaks found"),
+        "{case}:\n{}",
+        text(scan)
+    );
+}
+
+#[test]
+fn E01_C44_scan_of_the_whole_history_has_no_findings() {
+    let root = workspace_root();
+    // Without the old commit, for example in a shallow clone, the scan would prove nothing.
+    run(Command::new("git")
+        .args(["merge-base", "--is-ancestor", VENDOR_COMMIT, "HEAD"])
+        .current_dir(&root));
+    let scan = history_scan(&root, &root.join(".gitleaks.toml"));
+    assert!(scan.status.success(), "{}", text(&scan));
+}
+
+#[test]
+fn E01_C44_exception_covers_only_checksums_in_the_checksum_files_of_one_commit() {
+    let checksums = checksum_list(&fake_checksum());
+
+    let allowed = scan_of_commit(CHECKSUM_FILE, &checksums, true);
+    assert!(allowed.status.success(), "{}", text(&allowed));
+
+    assert_reported(
+        &scan_of_commit(CHECKSUM_FILE, &checksums, false),
+        "the same file in another commit",
+    );
+    assert_reported(
+        &scan_of_commit("config/example.json", &checksums, true),
+        "another file in the same commit",
+    );
+    assert_reported(
+        &scan_of_commit(CHECKSUM_FILE, &checksum_list(&fake_checksum()[..40]), true),
+        "a value that is not a checksum",
+    );
+    assert_reported(
+        &scan_of_commit(CHECKSUM_FILE, &checksum_list(&fake_token()), true),
+        "a token in the checksum file",
+    );
+}

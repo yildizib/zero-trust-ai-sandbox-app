@@ -1,3 +1,14 @@
 # The default rules of gitleaks.
 [extend]
 useDefault = true
+
+# Cargo wrote the SHA-256 of every packaged file into `vendor/`. The folder is gone (issue 88), but
+# the history keeps the commit that added it, and a file name such as `token.rs` makes its checksum
+# look like a key. All conditions must hold: this rule, this commit, these files, a SHA-256 value.
+[[allowlists]]
+description = "File checksums of the removed vendor folder"
+targetRules = ["generic-api-key"]
+condition = "AND"
+commits = ["99649f5bb8b322d8fa48dc84f0eb57b68e6a513b"]
+paths = ['''^vendor/[^/]+/\.cargo-checksum\.json$''']
+regexes = ['''^[0-9a-f]{64}$''']
