@@ -2,9 +2,9 @@
 id: T02
 epic: E01
 title: Enforce the dependency rules
-status: created
+status: in_progress
 issue: 74
-branch:
+branch: feature/74/dependency-rules
 pr:
 ---
 ## Goal
@@ -22,3 +22,9 @@ A change that crosses a module border fails the build instead of a review.
 
 ## Notes
 Design 2.10 rules 1, 2, 4, 8; K47, K100.
+How it works: `tools/workspace-checks` reads the package graph from cargo and checks the four rules; tests build small workspaces for each rule. Limits, known and accepted:
+- Rule 2 looks at declared dependencies of our own crates and at socket types in their source, not at what a third-party crate does inside. Tokio with the `net` or `full` feature counts as a network library.
+- Rule 3 is also enforced by the compiler: every crate except `platform-*` inherits `unsafe_code = "forbid"` from the workspace.
+- Rule 4 uses a license list in `license.rs` (permissive licenses only; MPL and all GPL variants are out). Adding a license is a decision for the user.
+- A crate named `platform-*` may use `unsafe`; other crates must be named by the design to be exempt.
+
