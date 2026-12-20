@@ -15,6 +15,7 @@ use std::path::PathBuf;
 use std::process::{Command, Output};
 
 use common::{TempFolder, export_staged_files};
+use workspace_checks::workspace_root;
 
 /// A copy of the staged files with its own build cache for the Linux container: two builds of
 /// different sources in one cache would spoil each other.
@@ -29,6 +30,11 @@ impl Copy {
         let temp = TempFolder::in_target("full-build");
         let folder = temp.0.join("checkout");
         export_staged_files(&folder);
+        // The packages of the interface are not part of the staged files; the copy uses the installed ones.
+        let installed = workspace_root().join("ui/node_modules");
+        if installed.exists() {
+            std::os::unix::fs::symlink(installed, folder.join("ui/node_modules")).unwrap();
+        }
         let volume = format!("zt-test-{}", temp.0.file_name().unwrap().to_string_lossy());
         Self {
             temp,
@@ -184,5 +190,44 @@ fn E01_C30_a_wrong_call_is_refused() {
     assert_eq!(
         copy.full_build(&["tests", "windows"]).status.code(),
         Some(2)
+    );
+}
+
+#[test]
+fn E01_C42_full_build_fails_when_the_interface_does_not_build_and_does_not_build_the_shell_without_it()
+ {
+    let copy = Copy::new();
+    let page = copy.folder.join("ui/src/app/App.tsx");
+    let original = fs::read_to_string(&page).unwrap();
+    fs::write(
+        &page,
+        format!("{original}\nexport const planted: number = \"text\";\n"),
+    )
+    .unwrap();
+
+    let output = copy.full_build(&["build", "macos"]);
+
+    let text = text(&output);
+    assert_eq!(output.status.code(), Some(1), "{text}");
+    assert!(text.contains("FAIL ui-build"), "{text}");
+    assert!(
+        !text.contains("macos-build"),
+        "the shell was built without the interface:\n{text}"
+    );
+}
+
+#[test]
+fn E01_C42_the_macos_build_holds_the_real_interface_not_the_placeholder() {
+    let copy = Copy::new();
+
+    let output = copy.full_build(&["build", "macos"]);
+
+    let text = text(&output);
+    assert!(output.status.success(), "{text}");
+    assert!(text.contains("PASS ui-build"), "{text}");
+    let page = fs::read_to_string(copy.folder.join("ui/dist/index.html")).unwrap();
+    assert!(
+        page.contains("<script"),
+        "the page is the placeholder:\n{page}"
     );
 }
