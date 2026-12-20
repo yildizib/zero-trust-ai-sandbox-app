@@ -1,44 +1,12 @@
 //! Acceptance tests of the workspace structure.
 #![allow(non_snake_case)] // criterion IDs in test names
 
-use std::path::{Path, PathBuf};
+mod common;
+
 use std::process::Command;
 
-use workspace_checks::{Graph, vendor_problems, workspace_root};
-
-/// Folder that is removed when the test ends, also when it fails.
-struct TempFolder(PathBuf);
-
-impl TempFolder {
-    fn new(name: &str) -> Self {
-        let path = std::env::temp_dir().join(format!("{name}-{}", std::process::id()));
-        std::fs::create_dir_all(&path).expect("create the temporary folder");
-        Self(path)
-    }
-}
-
-impl Drop for TempFolder {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
-
-fn run(command: &mut Command) {
-    let output = command.output().expect("start the command");
-    assert!(
-        output.status.success(),
-        "{command:?} failed:\n{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-}
-
-/// Writes the staged files, and nothing else from the working folder, to `target`.
-fn export_staged_files(target: &Path) {
-    let prefix = format!("--prefix={}/", target.display());
-    run(Command::new("git")
-        .args(["checkout-index", "--all", &prefix])
-        .current_dir(workspace_root()));
-}
+use common::{TempFolder, export_staged_files, run};
+use workspace_checks::{Graph, check_workspace, vendor_problems, workspace_root};
 
 #[test]
 fn E01_C1_builds_offline_from_a_fresh_checkout() {
@@ -55,7 +23,7 @@ fn E01_C1_builds_offline_from_a_fresh_checkout() {
 
 #[test]
 fn E01_C2_security_modules_are_separate_crates() {
-    let graph = Graph::load(&workspace_root()).expect("load the package graph");
+    let graph = Graph::load(&workspace_root(), true).expect("load the package graph");
     let members = graph.member_names();
     for name in ["vault", "policy", "filter", "proxy"] {
         assert!(members.contains(&name), "{name} is not a crate");
@@ -64,7 +32,7 @@ fn E01_C2_security_modules_are_separate_crates() {
 
 #[test]
 fn E01_C3_only_the_shell_depends_on_tauri() {
-    let graph = Graph::load(&workspace_root()).expect("load the package graph");
+    let graph = Graph::load(&workspace_root(), true).expect("load the package graph");
     assert!(
         graph
             .member_names()
@@ -113,4 +81,10 @@ fn E01_C31_changes_in_vendor_are_found() {
     ];
     expected.sort();
     assert_eq!(problems, expected);
+}
+
+#[test]
+fn E01_C8_the_real_workspace_passes_all_four_checks() {
+    let problems = check_workspace(&workspace_root(), true).expect("check the workspace");
+    assert!(problems.is_empty(), "{problems:#?}");
 }
