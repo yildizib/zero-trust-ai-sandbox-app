@@ -22,5 +22,6 @@ The module map of the design exists as crates that build reproducibly.
 ## Notes
 Design 2.10, 3.17; K117, K124, K130, K53.
 Only the modules Phase 0 needs have a crate; later ones (index, memory, backup and so on) are added with their first code. Ports crates come with T04, the Tauri dependency with T07.
+Why `vendor/` and not only `Cargo.lock` (decided 2026-12-20): the lock file fixes versions and hashes, but a new machine still needs the network and the registry. With the copy the build works offline and an update is visible as a diff. The price is a larger repository and large diffs; look at it again if the size becomes a problem, for example with Tauri (T07). Pure Rust packages are preferred; a C dependency needs a recorded reason.
 After a dependency change: `cargo vendor --versioned-dirs vendor`. Minimal quick-layer commands are set here because the commit hook needs them; T05 completes them.
 `vendor/` is skipped by the privacy scan because it holds public third-party code (decided 2026-12-20); E01-C31 closes that gap. It does not stop someone who changes a file together with its list.
