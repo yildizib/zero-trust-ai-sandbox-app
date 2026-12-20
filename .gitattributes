@@ -1,3 +1,1 @@
 .devflow/** linguist-generated
-# vendored files keep their exact bytes: cargo checks their hashes
-vendor/** -text linguist-vendored

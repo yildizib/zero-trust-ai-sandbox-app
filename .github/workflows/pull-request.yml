@@ -68,4 +68,4 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
       - name: Task check
-        run: cargo run --quiet --locked --offline -p task-check -- --base origin/develop
+        run: cargo run --quiet --locked -p task-check -- --base origin/develop

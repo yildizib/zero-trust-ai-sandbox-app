@@ -10,12 +10,12 @@ Mobile project (yes/no): no (mobile companion is Phase 6)
 Risk level (low/medium/high): high (vault, policy engine, crypto, network proxy)
 Maximum epic duration: not decided
 Critical core (tested on every change): policy engine, vault, audit log, output filters, network proxy (T-Sec areas)
-Setup command (installs dependencies; full QA runs it first, SETUP_CMD): none needed for Rust, dependencies are in vendor/
-Static check command: cargo clippy --workspace --all-targets --locked --offline -- -D warnings (planned for the UI: ESLint)
+Setup command (installs dependencies; full QA runs it first, SETUP_CMD): none needed for Rust (cargo fetches what `Cargo.lock` names); for the interface `pnpm install --frozen-lockfile` from E01-T07
+Static check command: cargo clippy --workspace --all-targets --locked -- -D warnings (planned for the UI: ESLint)
 Format command: cargo fmt --all -- --check (planned for the UI: Prettier)
 Method to find affected modules (dependency graph): not set (planned: cargo workspace dependency graph)
 Build command for affected modules: not set
-Targeted test command: cargo test --workspace --locked --offline --quiet
+Targeted test command: cargo test --workspace --locked --quiet
 Quick layer command (.devflow/scripts/quick.sh, reads qa.conf): .devflow/scripts/quick.sh
 Contract test command: not set
 Full QA command (.devflow/scripts/full_qa.sh --freeze <epic>): .devflow/scripts/full_qa.sh --freeze <epic>

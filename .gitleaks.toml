@@ -1,7 +1,3 @@
-# The default rules of gitleaks, plus one exception.
+# The default rules of gitleaks.
 [extend]
 useDefault = true
-
-[[allowlists]]
-description = "File hashes in the checksum lists of vendored packages, not secrets (docs/plan, E01-T01)"
-paths = ['''^vendor/[^/]+/\.cargo-checksum\.json$''']

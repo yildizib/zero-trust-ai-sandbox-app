@@ -41,11 +41,11 @@ step() {
 
 for platform in $platforms; do
   case "$mode:$platform" in
-    build:macos)   step macos-build cargo build --workspace --release --locked --offline ;;
-    build:linux)   step linux-build in_linux cargo build --workspace --release --locked --offline ;;
-    build:windows) step windows-build cargo check --workspace --target x86_64-pc-windows-msvc --locked --offline ;;
-    tests:macos)   step macos-tests cargo test $CORE_TESTS --locked --offline ;;
-    tests:linux)   step linux-tests in_linux cargo test $CORE_TESTS --locked --offline ;;
+    build:macos)   step macos-build cargo build --workspace --release --locked ;;
+    build:linux)   step linux-build in_linux cargo build --workspace --release --locked ;;
+    build:windows) step windows-build cargo check --workspace --target x86_64-pc-windows-msvc --locked ;;
+    tests:macos)   step macos-tests cargo test $CORE_TESTS --locked ;;
+    tests:linux)   step linux-tests in_linux cargo test $CORE_TESTS --locked ;;
     *) echo "unknown platform for $mode: $platform" >&2; exit 2 ;;
   esac
 done

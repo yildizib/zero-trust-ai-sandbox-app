@@ -6,7 +6,6 @@ mod graph;
 mod license;
 mod rules;
 mod source;
-mod vendored;
 
 pub use graph::{DependencyKind, Graph, SHELL_CRATE};
 pub use rules::{
@@ -14,7 +13,6 @@ pub use rules::{
     unsafe_use,
 };
 pub use source::code_only;
-pub use vendored::vendor_problems;
 
 /// Root folder of the workspace.
 pub fn workspace_root() -> PathBuf {
