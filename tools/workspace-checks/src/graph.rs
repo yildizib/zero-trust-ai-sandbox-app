@@ -9,11 +9,24 @@ use serde_json::Value;
 /// The only crate that may depend on Tauri.
 pub const SHELL_CRATE: &str = "app-tauri";
 
+/// Where a dependency is used.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum DependencyKind {
+    /// Part of the normal build.
+    #[default]
+    Normal,
+    /// Only for tests, examples and benchmarks.
+    Dev,
+    /// Only for the build script.
+    Build,
+}
+
 /// A dependency as written in the manifest of a package.
 #[derive(Debug, Clone, Default)]
 pub struct Declared {
     pub name: String,
     pub features: Vec<String>,
+    pub kind: DependencyKind,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -87,6 +100,11 @@ impl Graph {
                             .iter()
                             .filter_map(text)
                             .collect(),
+                        kind: match dependency["kind"].as_str() {
+                            Some("dev") => DependencyKind::Dev,
+                            Some("build") => DependencyKind::Build,
+                            _ => DependencyKind::Normal,
+                        },
                     })
                 });
             let package = Package {

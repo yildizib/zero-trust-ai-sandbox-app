@@ -1,0 +1,17 @@
+[package]
+name = "ports-model"
+description = "Interfaces of the model pipeline: the client of a model vendor. Depends only on types."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Test doubles for the ports. Only test builds switch this on; a release build refuses it.
+fakes = []
+
+[dependencies]
+thiserror.workspace = true

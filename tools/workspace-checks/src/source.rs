@@ -86,6 +86,27 @@ pub fn code_only(source: &str) -> String {
     out
 }
 
+/// The names that follow `keyword` in `code`, for example the traits after `pub trait`.
+pub fn words_after(code: &str, keyword: &str) -> Vec<String> {
+    let is_word = |c: char| c.is_alphanumeric() || c == '_';
+    let mut found = Vec::new();
+    let mut rest = code;
+    while let Some(index) = rest.find(keyword) {
+        let preceding = rest[..index].chars().next_back();
+        rest = &rest[index + keyword.len()..];
+        let name: String = rest
+            .trim_start()
+            .chars()
+            .take_while(|c| is_word(*c))
+            .collect();
+        let spaced = rest.starts_with(char::is_whitespace);
+        if !preceding.is_some_and(is_word) && spaced && !name.is_empty() {
+            found.push(name);
+        }
+    }
+    found
+}
+
 /// Whether `word` occurs in `text` as a whole word.
 pub fn contains_word(text: &str, word: &str) -> bool {
     let is_word = |c: char| c.is_alphanumeric() || c == '_';
