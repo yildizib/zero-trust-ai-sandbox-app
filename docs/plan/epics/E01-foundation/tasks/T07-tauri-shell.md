@@ -15,6 +15,7 @@ An empty macOS window runs on top of the core with almost no rights.
 - E01-C26: The content security policy contains no remote source, and file, shell and network plugins are not enabled.
 - E01-C27: The build fails when the generated TypeScript types differ from the Rust types.
 - E01-C28: The build fails when a text key exists in only one of the Turkish and English files.
+- E01-C32: The test run of the interface writes JUnit XML in which the criterion ID of a TypeScript test can be read.
 - E01-C29 [manual]: The app opens on macOS and shows its version, read from the core.
 
 ## Out of scope
