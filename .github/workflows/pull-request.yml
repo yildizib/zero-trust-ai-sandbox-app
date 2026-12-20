@@ -6,16 +6,21 @@ name: Pull request
 on:
   pull_request:
     branches: [develop]
+  # A run on develop after a merge fills the cache that new pull requests start from.
+  push:
+    branches: [develop]
 
 permissions:
   contents: read
 
 concurrency:
-  group: pull-request-${{ github.event.pull_request.number }}
+  group: pull-request-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: never
+  # Incremental data is large and useless for a cache that is restored on a clean runner.
+  CARGO_INCREMENTAL: 0
 
 jobs:
   quick-layer:
@@ -28,9 +33,22 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install Rust
+        id: rust
         run: |
           rustup toolchain install stable --profile minimal --component clippy,rustfmt
           rustup default stable
+          echo "version=$(rustc --version | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+      - name: Cache the packages and the build output
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: cargo-quick-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            cargo-quick-${{ runner.os }}-${{ steps.rust.outputs.version }}-
       - name: Cache the tools of the quick layer
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -52,10 +70,12 @@ jobs:
       - name: Quick layer
         run: .devflow/scripts/quick.sh
       - name: Secret scan of the commits of this pull request
+        if: github.event_name == 'pull_request'
         run: gitleaks git --no-banner --log-opts="origin/develop..HEAD"
 
   task-check:
     name: Task check
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -64,8 +84,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install Rust
+        id: rust
         run: |
           rustup toolchain install stable --profile minimal
           rustup default stable
+          echo "version=$(rustc --version | tr ' ' '-')" >> "$GITHUB_OUTPUT"
+      - name: Cache the packages and the build output
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: cargo-task-check-${{ runner.os }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            cargo-task-check-${{ runner.os }}-${{ steps.rust.outputs.version }}-
       - name: Task check
         run: cargo run --quiet --locked -p task-check -- --base origin/develop
