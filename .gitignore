@@ -61,3 +61,7 @@ coverage/
 
 # generated reports (scripts/plan-report.sh)
 reports/
+
+# devflow QA reports
+docs/logs/qa/*
+!docs/logs/qa/.gitkeep
