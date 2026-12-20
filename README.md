@@ -6,11 +6,27 @@
 
 ## English
 
-A vendor-neutral, security-first desktop AI application. **Status: design phase (brainstorm draft v36, no code yet).**
+A vendor-neutral, security-first desktop AI application. **Status: design phase, no code yet.**
+
+### What it is
+
+A desktop AI assistant for people who want to give a language model real work (run commands, manage files, talk to servers) without handing it their credentials or their machine. The model proposes; the app's core decides, acts and records.
+
+### What it is not
+
+- Not a chat window with tools attached directly to the model.
+- Not tied to one model vendor: it speaks the OpenAI-compatible API, native Anthropic, and local models through Ollama.
+- Not a cloud service: the core, the vault and the audit log run on the user's computer.
+- Not a way to run AI-written code on the user's machine: commands run only in separate work environments.
+- Not a defense against a computer whose operating system is already fully compromised (root).
+
+### Why it exists
+
+In typical AI desktop apps the model sits too close to tools and credentials, so one prompt injection or one wrong tool call can leak a secret or damage a system. This project moves that trust boundary: the model is treated as untrusted, and everything it can do goes through one checked path.
 
 ### Core idea
 
-In typical AI desktop apps the model sits too close to tools and credentials. Here the model touches nothing directly. It only declares an **intent** ("run this command on that server"). The app's **core** evaluates the intent against rules, forwards it to the right plugin if allowed, filters the result, and only then returns it to the model.
+The model touches nothing directly. It only declares an **intent** ("run this command on that server"). The app's **core** evaluates the intent against rules, forwards it to the right plugin if allowed, filters the result, and only then returns it to the model.
 
 1. **The model never sees secrets.** Passwords, tokens and keys live in the vault and are applied by the core only at the moment of use.
 2. **The model cannot act on its own.** Every action is a plugin command that passes through the policy engine. Default is deny.
@@ -40,52 +56,36 @@ Out of scope: an OS with compromised root. Guarantees are split honestly into *s
 
 Tauri 2 · Rust core and plugins (platform-independent, pure-Rust preferred) · TypeScript + React (Vite) UI · SQLite + SQLCipher · OpenAI-compatible and native Anthropic adapters (Ollama for local) · macOS first (Developer ID signed, notarized), Windows and Linux later.
 
-### Roadmap
-
-| Phase | Scope |
-| --- | --- |
-| 0 | Core: vault, policy engine, proxy, audit log, filters, encrypted storage, two model adapters, thin end-to-end slice |
-| 1 | files, tasks, memory, local git, Storage & Artifacts, document extractor, archive, search, stats, backup |
-| 2 | Developer: git-remote, github, search, web, SSH infra, `env` plugin (external then managed Linux sandbox) |
-| 3 | Sub-agents, quarantine reader |
-| 4 | Connections: ssh (production), mail, social, drive |
-| 5 | Scheduled jobs |
-| 6 | Mobile companion (notifications, remote approval) |
-
-### Repository layout
-
-```
-docs/
-  brainstorm/                # zero_trust_ai_sandbox.md (design doc, Turkish) + wireframes/
-  architecture/              # principles, overview, ADRs (adr/)
-  plan/                      # PLAN.md, TASKS.md (epics), epics/<ID>-<slug>/ (plan, tasks, evidence)
-  WORKFLOW.md                # issues, branches, worktrees, PRs, releases
-  CODING.md                  # naming, style, language rules
-  QA-STANDARDS.md            # test and quality standards
-  SECURITY.md                # vulnerability reports, private-data rules
-scripts/                     # ai-commit.sh, check.sh, plan-check.sh, plan-report.sh, cleanup-task.sh
-.github/                     # issue and PR templates
-AGENTS.md                    # guidance for AI coding agents
-```
-
 ### Documents
 
 - Design document: [docs/brainstorm/zero_trust_ai_sandbox.md](docs/brainstorm/zero_trust_ai_sandbox.md) (Turkish): security logic with 11 scenarios, product and architecture decisions (K1–K136+), detailed security measures, roadmap, open decisions (A4–A26).
 - Wireframes: [docs/brainstorm/wireframes/](docs/brainstorm/wireframes/) (main window, settings, project settings, vault, audit, memory, review, search, notifications, stats, first-run setup, local windows).
 
-### Status
-
-Brainstorm complete enough to move to project planning. No source code yet. Next step: project plan.
-
 ---
 
 ## Türkçe
 
-Vendör bağımsız, güvenlik öncelikli masaüstü AI uygulaması. **Durum: tasarım aşaması (beyin fırtınası taslağı v36, henüz kod yok).**
+Vendör bağımsız, güvenlik öncelikli masaüstü AI uygulaması. **Durum: tasarım aşaması, henüz kod yok.**
+
+### Nedir
+
+Bir dil modeline gerçek iş (komut çalıştırma, dosya yönetme, sunucularla konuşma) vermek isteyen ama ona kimlik bilgilerini ya da bilgisayarını teslim etmek istemeyen kişiler için masaüstü AI asistanı. Model öneride bulunur; uygulamanın çekirdeği karar verir, eylemi yapar ve kaydeder.
+
+### Ne değildir
+
+- Araçların doğrudan modele bağlandığı bir sohbet penceresi değildir.
+- Tek bir model sağlayıcısına bağlı değildir: OpenAI uyumlu API, Anthropic'in kendi API'si ve Ollama üzerinden yerel modellerle konuşur.
+- Bulut hizmeti değildir: çekirdek, vault ve denetim logu kullanıcının bilgisayarında çalışır.
+- AI'ın yazdığı kodu kullanıcının bilgisayarında çalıştırmanın yolu değildir: komutlar yalnızca ayrı çalışma ortamlarında çalışır.
+- İşletim sistemi zaten tamamen ele geçirilmiş (root) bir bilgisayara karşı savunma değildir.
+
+### Neden yapılıyor
+
+Klasik AI masaüstü uygulamalarında model araçlara ve kimlik bilgilerine fazla yakındır; tek bir prompt injection ya da yanlış araç çağrısı bir sırrı sızdırabilir veya sisteme zarar verebilir. Bu proje güven sınırını taşır: model güvenilmez sayılır ve yapabildiği her şey tek bir denetlenen yoldan geçer.
 
 ### Temel fikir
 
-Klasik AI masaüstü uygulamalarında model, araçlara ve kimlik bilgilerine fazla yakındır. Burada model hiçbir şeye doğrudan dokunmaz; sadece **niyet** bildirir ("şu sunucuda şu komutu çalıştır"). Uygulamanın **çekirdeği (core)** niyeti kurallara göre değerlendirir, uygunsa ilgili plugin'e iletir, sonucu filtreden geçirir ve ancak sonra modele döner.
+Model hiçbir şeye doğrudan dokunmaz; sadece **niyet** bildirir ("şu sunucuda şu komutu çalıştır"). Uygulamanın **çekirdeği (core)** niyeti kurallara göre değerlendirir, uygunsa ilgili plugin'e iletir, sonucu filtreden geçirir ve ancak sonra modele döner.
 
 1. **Model sır görmez.** Şifre, token ve anahtarlar vault'ta durur; core bunları sadece kullanım anında devreye alır.
 2. **Model eylemi kendi yapamaz.** Her eylem bir plugin komutudur ve politika motorundan geçer. Varsayılan: ret.
@@ -115,39 +115,7 @@ Kapsam dışı: yönetici (root) yetkisi ele geçirilmiş işletim sistemi. Gara
 
 Tauri 2 · Rust core ve plugin'ler (platformdan bağımsız, saf Rust öncelikli) · TypeScript + React (Vite) arayüz · SQLite + SQLCipher · OpenAI uyumlu ve yerel Anthropic adaptörleri (yerel için Ollama) · önce macOS (Developer ID imzalı, noter onaylı), sonra Windows ve Linux.
 
-### Yol haritası
-
-| Faz | İçerik |
-| --- | --- |
-| 0 | Core: vault, politika motoru, proxy, denetim logu, filtreler, şifreli depolama, iki model adaptörü, uçtan uca ince dilim |
-| 1 | files, tasks, memory, yerel git, Storage ve Artifacts, belge çıkarıcı, arşiv, arama, istatistik, yedek |
-| 2 | Geliştirici: git-remote, github, search, web, SSH altyapısı, `env` plugin'i (önce harici ortam, sonra yönetilen Linux sandbox) |
-| 3 | Alt ajanlar, karantina okuyucusu |
-| 4 | Bağlantılar: ssh (üretim), mail, social, drive |
-| 5 | Zamanlanmış işler |
-| 6 | Mobil eşlik (bildirim, uzaktan onay) |
-
-### Depo yapısı
-
-```
-docs/
-  brainstorm/                # zero_trust_ai_sandbox.md (tasarım dokümanı, Türkçe) + wireframes/
-  architecture/              # ilkeler, genel bakış, mimari kararlar (adr/)
-  plan/                      # PLAN.md, TASKS.md (epic'ler), epics/<ID>-<slug>/ (plan, task, kanıt)
-  WORKFLOW.md                # issue, branch, worktree, PR, release akışı
-  CODING.md                  # isimlendirme, stil, dil kuralları
-  QA-STANDARDS.md            # test ve kalite standartları
-  SECURITY.md                # güvenlik açığı bildirimi, özel veri kuralları
-scripts/                     # ai-commit.sh, check.sh, plan-check.sh, plan-report.sh, cleanup-task.sh
-.github/                     # issue ve PR şablonları
-AGENTS.md                    # AI kodlama ajanları için yönergeler
-```
-
 ### Dokümanlar
 
 - Tasarım dokümanı: [docs/brainstorm/zero_trust_ai_sandbox.md](docs/brainstorm/zero_trust_ai_sandbox.md): 11 senaryoyla güvenlik mantığı, ürün ve mimari kararları (K1–K136+), ayrıntılı güvenlik önlemleri, yol haritası, açık kararlar (A4–A26).
 - Wireframe'ler: [docs/brainstorm/wireframes/](docs/brainstorm/wireframes/) (ana pencere, ayarlar, proje ayarları, vault, denetim, hafıza, inceleme, arama, bildirimler, istatistik, ilk kurulum, yerel pencereler).
-
-### Durum
-
-Beyin fırtınası proje planına geçmeye yetecek olgunlukta. Henüz kaynak kod yok. Sıradaki adım: proje planı.
