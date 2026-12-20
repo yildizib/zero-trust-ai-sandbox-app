@@ -2,10 +2,10 @@
 id: T02
 epic: E01
 title: Enforce the dependency rules
-status: in_progress
+status: completed
 issue: 74
 branch: feature/74/dependency-rules
-pr:
+pr: 81
 ---
 ## Goal
 A change that crosses a module border fails the build instead of a review.
