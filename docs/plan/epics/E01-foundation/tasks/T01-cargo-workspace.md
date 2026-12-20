@@ -2,10 +2,10 @@
 id: T01
 epic: E01
 title: Create the Cargo workspace
-status: in_progress
+status: completed
 issue: 73
 branch: feature/73/cargo-workspace
-pr:
+pr: 80
 ---
 ## Goal
 The module map of the design exists as crates that build reproducibly.
