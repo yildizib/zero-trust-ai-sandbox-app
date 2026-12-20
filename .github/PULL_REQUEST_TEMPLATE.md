@@ -1,26 +1,27 @@
 ## What
 
-<!-- Short summary. Title format: `type(scope): summary (#issue)` -->
+<!-- Short summary of the change. Title: `#<issue> Summary` -->
 
-Closes #<sub-task issue>
-Plan: P<phase>-<nn>.<n>   <!-- or: Plan: none (bug fix, chore, plan edit, release, hotfix) -->
+Closes #
 
 ## How tested
 
-<!-- Real results: scripts/check.sh, test counts, CI run. No invented output. -->
+<!-- Real results: test names, counts, the red-then-green check. No invented output. -->
 
-## Security impact
+## Limits
 
-<!-- Invariants touched (docs/architecture/principles.md). What can a malicious model, plugin or document do with this change? -->
+<!-- What the change does not cover or only partly covers. -->
+
+## Out of scope
+
+<!-- What was left out on purpose. -->
+
+AI-Model: <!-- model ID if an AI agent wrote the change, otherwise delete this line -->
 
 ## Checklist
 
-- [ ] Issue linked (`Closes #...`), title starts with the plan ID `[P0-00.0]` where applicable
-- [ ] `scripts/check.sh` passes locally (format, lint incl. unused imports, build, tests, plan-check, privacy scan) and CI is green
-- [ ] Tests added or updated (failure paths; regression test for bug fixes)
-- [ ] Invariants in `docs/architecture/principles.md` still hold; architectural change has an ADR
-- [ ] Docs updated; `CHANGELOG.md` `Unreleased` entry added
-- [ ] Plan sub-task PR only: plan bookkeeping commit made after opening this PR: epic `TASKS.md` ticked, `EVIDENCE.md` section added (PR number, no merge SHA), epic row updated if needed
-- [ ] Epic acceptance PR only: also `Closes #<epic issue>`
-- [ ] No private data (paths, emails, secrets, hostnames) in the diff, description or logs (docs/SECURITY.md)
-- [ ] Commits made with `scripts/ai-commit.sh` for AI work; PR labeled `ai-authored` if AI-authored
+- [ ] The issue has a goal, testable criteria and an out-of-scope list, and is linked above (`Closes #`)
+- [ ] `.devflow/scripts/quick.sh` was green for this content
+- [ ] Every criterion this change completes has a test with its ID in the name (`E01_C1_...`)
+- [ ] No private data (paths, e-mail addresses, secrets) in the diff, the description or the logs
+- [ ] A change to a decision about the structure of the system has a record in `docs/architecture/adr/`

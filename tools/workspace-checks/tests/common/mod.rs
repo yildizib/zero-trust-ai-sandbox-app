@@ -12,9 +12,19 @@ pub struct TempFolder(pub PathBuf);
 
 impl TempFolder {
     pub fn new(name: &str) -> Self {
+        Self::in_folder(&std::env::temp_dir(), name)
+    }
+
+    /// A folder in `target/` of the workspace. A container runtime on a Mac shares the home folder
+    /// with its virtual machine, but not the system's temporary folder.
+    pub fn in_target(name: &str) -> Self {
+        Self::in_folder(&workspace_root().join("target/test-folders"), name)
+    }
+
+    fn in_folder(parent: &Path, name: &str) -> Self {
         static COUNTER: AtomicUsize = AtomicUsize::new(0);
         let unique = COUNTER.fetch_add(1, Ordering::Relaxed);
-        let path = std::env::temp_dir().join(format!("{name}-{}-{unique}", std::process::id()));
+        let path = parent.join(format!("{name}-{}-{unique}", std::process::id()));
         std::fs::create_dir_all(&path).expect("create the temporary folder");
         Self(path)
     }

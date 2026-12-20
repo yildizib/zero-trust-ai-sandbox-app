@@ -191,6 +191,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "task-check"
+version = "0.0.0"
+dependencies = [
+ "workspace-checks",
+]
+
+[[package]]
 name = "thiserror"
 version = "2.0.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,21 +1,22 @@
 ---
 name: Bug
-about: Defect report (NOT for security vulnerabilities, see docs/SECURITY.md)
-title: "[BUG] Short summary"
+about: A defect (security vulnerabilities go to the Security tab, not here)
+title: "Fix what is broken"
 labels: fix
 ---
 
-> Security vulnerabilities must be reported privately (Security tab, "Report a vulnerability"). Do not describe them here.
+> Report vulnerabilities privately (Security tab, "Report a vulnerability"). Do not describe them here.
 
-**Severity (docs/QA-STANDARDS.md section 9):** S1 | S2 | S3
-**Version / commit:**
+## Goal
+<!-- One sentence: what should work. -->
 
-## What happened / expected
+## What happened, what was expected
 
 ## Steps to reproduce
+<!-- Remove private data and paths from any output. -->
 
-<!-- Scrub private data and paths from any output. -->
+## Acceptance criteria
+- [ ] A failing test reproduces the bug first (E01-C1:), then the fix makes it pass.
 
-## Regression test
-
-<!-- Reference to the failing test that reproduces the bug. -->
+## Out of scope
+- (why: ...)

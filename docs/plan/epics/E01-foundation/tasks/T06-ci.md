@@ -2,9 +2,9 @@
 id: T06
 epic: E01
 title: Add the CI workflow and platform builds
-status: created
+status: in_progress
 issue: 78
-branch:
+branch: feature/78/ci-and-builds
 pr:
 ---
 ## Goal
@@ -26,3 +26,9 @@ A pull request shows quickly whether it may be merged; the full builds for all p
 On a pull request only the quick layer and the task check run, on a Linux runner; macOS-only code is checked by the local quick layer before the commit.
 Full builds run on the developer's Mac: macOS directly, Linux in a container, Windows by cross-compiling. If cross-compiling fails because of C code (SQLCipher in E04), a GitHub Windows runner at the end of the epic is the fallback.
 Branch protection is a setting only the user changes.
+
+How it is built (2026-12-20): `.github/workflows/pull-request.yml` has two jobs on a Linux runner. "Quick layer" installs the tools (`cargo-nextest`, `cargo-audit`, `gitleaks`, pinned, the gitleaks download checked against its hash) and runs `.devflow/scripts/quick.sh`, then scans the commits of the pull request. "Task check" runs `tools/task-check`: a task that the change moves to `completed` needs a test named with the ID for every criterion that is not `[manual]`. The two actions are pinned to a commit. Full builds are `scripts/full-build.sh` (`BUILD_CMD` and `REGRESSION_CMD` in `qa.conf`): release builds for macOS and Linux (container `rust:1.97-slim`, build cache in a docker volume), a type check for Windows, and the core tests on macOS and Linux. The tools of the build are not core and are left out of the core tests (they run in the quick layer).
+The workflow could not be run before the pull request: GitHub shows the first result on the pull request of this task (E01-C23 is checked by the user there). The tests of the full builds exist on macOS only (`#![cfg(target_os = "macos")]`), because they need the Mac's tools.
+Windows runs through `cargo check` only (no linker needed for pure Rust). A rust target was installed for it once: `rustup target add x86_64-pc-windows-msvc`. The macOS app itself is built from E01-T07 on (`cargo tauri build`); until then the build covers the workspace.
+Also renewed: the pull request template and the issue templates, which named the old plan.
+
