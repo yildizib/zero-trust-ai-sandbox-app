@@ -2,8 +2,8 @@
 # Full builds and core tests for every platform. Full QA runs it (BUILD_CMD and REGRESSION_CMD in
 # .devflow/qa.conf); it runs on the developer's Mac, once per epic, not on pull requests.
 #
-#   scripts/full-build.sh build [macos|linux|windows ...]   release build of macOS and Linux,
-#                                                          type check for Windows (no linker needed)
+#   scripts/full-build.sh build [macos|linux|windows ...]   release build of macOS (with the desktop shell) and of
+#                                                          the core on Linux, type check of the core for Windows
 #   scripts/full-build.sh tests [macos|linux ...]          core tests on macOS and on Linux
 #
 # Without a platform every one of the mode runs. Linux runs in a container (docker, colima or
@@ -16,6 +16,9 @@ IMAGE=${FULL_BUILD_IMAGE:-rust:1.97-slim}
 VOLUME=${FULL_BUILD_VOLUME:-zero-trust-ai-sandbox-linux-target}
 # The tools of the build are not core; their tests run in the quick layer and on every pull request.
 CORE_TESTS="--workspace --exclude workspace-checks --exclude task-check"
+# The desktop shell is a macOS application (E01-T07): Linux and Windows build and test the core only, which also
+# needs none of the system libraries of the web view.
+SHELL_CRATE="--exclude app-tauri"
 
 mode=${1:-}
 [ $# -gt 0 ] && shift
@@ -42,10 +45,10 @@ step() {
 for platform in $platforms; do
   case "$mode:$platform" in
     build:macos)   step macos-build cargo build --workspace --release --locked ;;
-    build:linux)   step linux-build in_linux cargo build --workspace --release --locked ;;
-    build:windows) step windows-build cargo check --workspace --target x86_64-pc-windows-msvc --locked ;;
+    build:linux)   step linux-build in_linux cargo build --workspace $SHELL_CRATE --release --locked ;;
+    build:windows) step windows-build cargo check --workspace $SHELL_CRATE --target x86_64-pc-windows-msvc --locked ;;
     tests:macos)   step macos-tests cargo test $CORE_TESTS --locked ;;
-    tests:linux)   step linux-tests in_linux cargo test $CORE_TESTS --locked ;;
+    tests:linux)   step linux-tests in_linux cargo test $CORE_TESTS $SHELL_CRATE --locked ;;
     *) echo "unknown platform for $mode: $platform" >&2; exit 2 ;;
   esac
 done

@@ -69,3 +69,5 @@ docs/logs/qa/*
 # session handoff file, local only (.devflow/workflow/session-handoff.md)
 docs/plan/STATUS.md
 
+ui/dist/
+crates/app-tauri/gen/

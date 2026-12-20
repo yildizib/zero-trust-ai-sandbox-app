@@ -2,10 +2,10 @@
 id: T08
 epic: E01
 title: Add local devflow grants
-status: in_progress
+status: completed
 issue: 92
 branch: feature/92/local-devflow-grants
-pr:
+pr: 93
 ---
 ## Goal
 The agent may push a feature branch and edit or close what it opened itself without a question, while `main`, `develop` and `gh-pages` stay closed to direct commits and pushes under every grant.

@@ -1,0 +1,6 @@
+{
+  "app.title": "zero-trust-ai-sandbox",
+  "app.version": "Version {version}",
+  "app.loading": "Reading the version from the core…",
+  "app.error": "The core did not answer."
+}

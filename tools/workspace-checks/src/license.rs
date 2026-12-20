@@ -1,6 +1,8 @@
 //! Which licenses a dependency may have.
 
 /// Licenses that allow use in closed-source distribution without further duties on the app's own code.
+/// `MPL-2.0` is here by the user's decision (2026-12-20): its duty covers only changes to the files of the package
+/// itself, and Tauri's dependencies (`cssparser`, `selectors`, ...) have it.
 pub const ALLOWED: &[&str] = &[
     "0BSD",
     "Apache-2.0",
@@ -9,6 +11,7 @@ pub const ALLOWED: &[&str] = &[
     "CC0-1.0",
     "ISC",
     "MIT",
+    "MPL-2.0",
     "Unicode-3.0",
     "Unicode-DFS-2016",
     "Unlicense",
@@ -98,6 +101,8 @@ mod tests {
             "MIT/Apache-2.0",
             "(MIT OR Apache-2.0) AND Unicode-3.0",
             "Apache-2.0 WITH LLVM-exception",
+            "MPL-2.0",
+            "MIT OR MPL-2.0",
             "MIT OR GPL-3.0-only",
             "GPL-3.0-only OR (MIT AND ISC)",
         ] {
@@ -111,7 +116,8 @@ mod tests {
             "GPL-3.0-only",
             "AGPL-3.0-or-later",
             "LGPL-2.1",
-            "MPL-2.0",
+            "EPL-2.0",
+            "MPL-2.0 AND GPL-3.0-only",
             "GPL-3.0-only AND MIT",
             "MIT AND (GPL-3.0-only OR LGPL-3.0)",
             "SomethingNew-1.0",

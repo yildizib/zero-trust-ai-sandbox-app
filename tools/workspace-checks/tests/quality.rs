@@ -9,6 +9,7 @@ use std::path::Path;
 use std::process::{Command, Output};
 
 use common::{TempFolder, export_staged_files, run};
+use workspace_checks::workspace_root;
 
 fn text(output: &Output) -> String {
     format!(
@@ -26,6 +27,11 @@ fn checkout(temp: &TempFolder) -> std::path::PathBuf {
     run(Command::new("git")
         .args(["init", "--quiet"])
         .current_dir(&folder));
+    // The packages of the interface are not part of the staged files; the copy uses the installed ones.
+    let installed = workspace_root().join("ui/node_modules");
+    if installed.exists() {
+        std::os::unix::fs::symlink(installed, folder.join("ui/node_modules")).unwrap();
+    }
     folder
 }
 
@@ -141,7 +147,7 @@ fn E01_C18_test_run_writes_junit_xml_with_the_criterion_ids_of_rust_tests() {
     let conf = fs::read_to_string(folder.join(".devflow/qa.conf")).unwrap();
     assert!(
         conf.lines()
-            .any(|line| line.starts_with("JUNIT_GLOB=\"target/nextest/*/junit.xml\"")),
+            .any(|line| line.starts_with("JUNIT_GLOB=\"target/*/*/junit.xml\"")),
         "qa.conf does not point to the file nextest writes"
     );
     let junit = fs::read_to_string(folder.join("target/nextest/default/junit.xml")).unwrap();
@@ -152,6 +158,27 @@ fn E01_C18_test_run_writes_junit_xml_with_the_criterion_ids_of_rust_tests() {
         "{junit}"
     );
     assert!(junit.contains("E01_C13_"), "{junit}");
+}
+
+#[test]
+fn E01_C32_interface_test_run_writes_junit_xml_with_the_criterion_ids_of_typescript_tests() {
+    let ui = workspace_root().join("ui");
+    let junit = workspace_root().join("target/vitest/ui/junit.xml");
+    let _ = fs::remove_file(&junit);
+    run(Command::new("pnpm").args(["test"]).current_dir(&ui));
+
+    let xml = fs::read_to_string(&junit).expect("vitest wrote no JUnit XML");
+    assert!(
+        xml.contains("E01-C28 every text key exists in both files"),
+        "{xml}"
+    );
+    // The same glob finds the files of cargo nextest and of vitest, and the criterion ID is read as the tests of Rust are.
+    let conf = fs::read_to_string(workspace_root().join(".devflow/qa.conf")).unwrap();
+    assert!(
+        conf.lines()
+            .any(|line| line.starts_with("JUNIT_GLOB=\"target/*/*/junit.xml\"")),
+        "qa.conf does not point to the files of both runners"
+    );
 }
 
 /// A lock file with a version of `smallvec` that has a known vulnerability (RUSTSEC-2018-0018).

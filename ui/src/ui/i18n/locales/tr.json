@@ -1,0 +1,6 @@
+{
+  "app.title": "zero-trust-ai-sandbox",
+  "app.version": "Sürüm {version}",
+  "app.loading": "Sürüm çekirdekten okunuyor…",
+  "app.error": "Çekirdek yanıt vermedi."
+}
