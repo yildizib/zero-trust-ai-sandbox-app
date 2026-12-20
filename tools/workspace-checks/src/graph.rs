@@ -56,12 +56,7 @@ impl Graph {
     /// With `locked` cargo refuses to change `Cargo.lock`.
     pub fn load(root: &Path, locked: bool) -> Result<Self, String> {
         let mut command = Command::new(env!("CARGO"));
-        command.args([
-            "metadata",
-            "--format-version=1",
-            "--all-features",
-            "--offline",
-        ]);
+        command.args(["metadata", "--format-version=1", "--all-features"]);
         if locked {
             command.arg("--locked");
         }

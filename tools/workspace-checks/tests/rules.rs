@@ -118,7 +118,7 @@ impl Fixture {
 
     fn compiles(&self) -> bool {
         Command::new(env!("CARGO"))
-            .args(["check", "--workspace", "--offline", "--quiet"])
+            .args(["check", "--workspace", "--quiet"])
             .current_dir(self.root())
             .env("CARGO_TARGET_DIR", self.temp.0.join("target"))
             .output()

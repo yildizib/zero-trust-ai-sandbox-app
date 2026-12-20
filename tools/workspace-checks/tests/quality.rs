@@ -42,7 +42,7 @@ fn quick(folder: &Path) -> Output {
         .iter_mut()
         .find(|line| line.starts_with("QUICK_TEST_CMD="))
         .expect("QUICK_TEST_CMD in qa.conf");
-    *line = "QUICK_TEST_CMD=\"cargo nextest run -p types --locked --offline\"".to_owned();
+    *line = "QUICK_TEST_CMD=\"cargo nextest run -p types --locked\"".to_owned();
     fs::write(&conf, lines.join("\n")).expect("write qa.conf");
     run(Command::new("git").args(["add", "-A"]).current_dir(folder));
     Command::new("bash")
@@ -135,7 +135,7 @@ fn E01_C18_test_run_writes_junit_xml_with_the_criterion_ids_of_rust_tests() {
     let temp = TempFolder::new("workspace-checks-junit");
     let folder = checkout(&temp);
     run(Command::new(env!("CARGO"))
-        .args(["nextest", "run", "-p", "types", "--locked", "--offline"])
+        .args(["nextest", "run", "-p", "types", "--locked"])
         .current_dir(&folder));
 
     let conf = fs::read_to_string(folder.join(".devflow/qa.conf")).unwrap();
