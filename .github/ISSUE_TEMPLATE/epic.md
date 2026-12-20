@@ -1,24 +1,18 @@
 ---
 name: Epic
-about: Tracking issue for a main task (no branch, no PR)
-title: "[P0-00] Epic title"
+about: Tracking issue for an epic of the plan (no branch, no pull request)
+title: "E00 Epic title"
 labels: epic
 ---
 
-**Plan ID:** P0-00 · **Phase:** 0 · **Highest tier:** T-Sec | T-Core | T-Plugin | T-UI | T-Docs
-**Folder:** docs/plan/epics/P0-00-slug/
-
 ## Goal
-
-## Acceptance criteria
-
-- [ ]
+<!-- One or two sentences. -->
 
 ## Sub-tasks
-
-<!-- Link the sub-task issues. The last one is always "Epic acceptance". -->
+<!-- Link the sub-task issues. -->
 - [ ] #
 
-## Dependencies / blocked by (A-numbers, ADRs, IDs)
+## Out of scope
+- (why: ...)
 
-This issue is a tracking record. It is closed by the Epic acceptance PR (`Closes #<this>`).
+The epic closes when `python3 .devflow/scripts/verify.py close E00` passes (all criteria GREEN).

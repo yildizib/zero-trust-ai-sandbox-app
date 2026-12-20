@@ -13,6 +13,7 @@ pub use rules::{
     check_workspace, fakes_stay_in_tests, licenses, module_borders, network_use, ports_have_fakes,
     unsafe_use,
 };
+pub use source::code_only;
 pub use vendored::vendor_problems;
 
 /// Root folder of the workspace.

@@ -1,25 +1,20 @@
 ---
 name: Sub-task
-about: A unit of work: one issue, one branch, one worktree, one PR
-title: "[P0-00.0] Sub-task title"
-labels: feature
+about: A unit of work from the plan: one issue, one branch, one pull request
+title: "Verb and what is built"
+labels: ""
 ---
 
-**Plan ID:** P0-00.0 · **Epic:** #<epic issue> · **Tier:** T-Sec | T-Core | T-Plugin | T-UI | T-Docs
-**Branch type:** feature | fix | chore | docs
-
-## Context
-
-<!-- Link brainstorm K/A numbers and ADRs. -->
-
-## Scope
+## Goal
+<!-- One sentence: why is this work done? -->
 
 ## Acceptance criteria
+<!-- Testable, each with an ID that matches the task file in docs/plan/epics/. -->
+- [ ] E01-C1:
+- [ ] E01-C2 [manual]:
 
-- [ ]
+## Out of scope
+- (why: ...)
 
-## Tests required (docs/QA-STANDARDS.md)
-
-## Security notes
-
-<!-- Invariants touched. No secrets, personal data or local paths in this issue. -->
+## Context
+<!-- Epic issue, decision records, design sections. -->
