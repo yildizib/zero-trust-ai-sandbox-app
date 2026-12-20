@@ -8,3 +8,9 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+ports-trust.workspace = true
+
+[dev-dependencies]
+ports-trust = { workspace = true, features = ["fakes"] }

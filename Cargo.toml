@@ -11,6 +11,13 @@ publish = false
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+thiserror = "2"
+
+types = { path = "crates/types" }
+ports-trust = { path = "crates/ports-trust" }
+ports-data = { path = "crates/ports-data" }
+ports-model = { path = "crates/ports-model" }
+ports-orchestrator = { path = "crates/ports-orchestrator" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

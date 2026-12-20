@@ -8,8 +8,11 @@ mod rules;
 mod source;
 mod vendored;
 
-pub use graph::{Graph, SHELL_CRATE};
-pub use rules::{check_workspace, licenses, module_borders, network_use, unsafe_use};
+pub use graph::{DependencyKind, Graph, SHELL_CRATE};
+pub use rules::{
+    check_workspace, fakes_stay_in_tests, licenses, module_borders, network_use, ports_have_fakes,
+    unsafe_use,
+};
 pub use vendored::vendor_problems;
 
 /// Root folder of the workspace.

@@ -134,6 +134,13 @@ fn new() -> Fixture {
     Fixture::with_unsafe_forbidden(true).baseline()
 }
 
+fn add_to_manifest(fixture: &Fixture, krate: &str, text: &str) {
+    let manifest = fixture.root().join("crates").join(krate).join("Cargo.toml");
+    let mut content = fs::read_to_string(&manifest).unwrap();
+    content.push_str(text);
+    fs::write(&manifest, content).unwrap();
+}
+
 fn mentions(problems: &[String], parts: &[&str]) -> bool {
     problems
         .iter()
@@ -270,4 +277,105 @@ fn E01_C7_a_license_outside_the_list_is_rejected() {
         !mentions(&problems, &["either"]),
         "one allowed alternative is enough"
     );
+}
+
+#[test]
+fn E01_C14_a_ports_crate_cannot_depend_on_a_module_crate() {
+    let fixture = new();
+    fixture.krate("ports-trust", &["types"], "");
+    assert_eq!(fixture.problems(), Vec::<String>::new());
+    fixture.krate("ports-trust", &["types", "vault"], "");
+    assert!(mentions(&fixture.problems(), &["ports-trust -> vault"]));
+}
+
+#[test]
+fn E01_C14_a_module_may_use_the_ports_of_any_group() {
+    let fixture = new();
+    fixture.krate("ports-trust", &["types"], "");
+    fixture.krate("ports-data", &["types"], "");
+    fixture.krate("vault", &["types", "ports-trust", "ports-data"], "");
+    assert_eq!(fixture.problems(), Vec::<String>::new());
+}
+
+#[test]
+fn E01_C15_a_port_without_a_fake_is_rejected() {
+    let fixture = new();
+    fixture.krate(
+        "ports-trust",
+        &["types"],
+        "pub trait Matcher {}\npub trait Audit {}\npub struct FakeMatcher;\n",
+    );
+    let problems = fixture.problems();
+    assert!(
+        mentions(&problems, &["ports-trust", "Audit", "FakeAudit"]),
+        "{problems:#?}"
+    );
+    assert_eq!(problems.len(), 1, "Matcher has its fake: {problems:#?}");
+}
+
+#[test]
+fn E01_C15_a_port_with_a_fake_passes() {
+    let fixture = new();
+    fixture.krate(
+        "ports-trust",
+        &["types"],
+        "pub trait Matcher {}\npub struct FakeMatcher;\n",
+    );
+    assert_eq!(fixture.problems(), Vec::<String>::new());
+}
+
+#[test]
+fn E01_C15_a_trait_in_a_comment_needs_no_fake() {
+    let fixture = new();
+    fixture.krate("ports-trust", &["types"], "// pub trait Ghost {}\n");
+    assert_eq!(fixture.problems(), Vec::<String>::new());
+}
+
+#[test]
+fn E01_C16_enabling_fakes_outside_dev_dependencies_is_rejected() {
+    let fixture = new();
+    fixture.krate(
+        "ports-trust",
+        &["types"],
+        "pub trait Matcher {}\npub struct FakeMatcher;\n",
+    );
+    add_to_manifest(&fixture, "ports-trust", "\n[features]\nfakes = []\n");
+    fixture.krate("vault", &["types", "ports-trust[fakes]"], "");
+    assert!(mentions(
+        &fixture.problems(),
+        &["vault", "ports-trust", "fakes"]
+    ));
+}
+
+#[test]
+fn E01_C16_enabling_fakes_in_dev_dependencies_is_allowed() {
+    let fixture = new();
+    fixture.krate(
+        "ports-trust",
+        &["types"],
+        "pub trait Matcher {}\npub struct FakeMatcher;\n",
+    );
+    add_to_manifest(&fixture, "ports-trust", "\n[features]\nfakes = []\n");
+    fixture.krate("vault", &["types", "ports-trust"], "");
+    add_to_manifest(
+        &fixture,
+        "vault",
+        "\n[dev-dependencies]\nports-trust = { path = \"../ports-trust\", features = [\"fakes\"] }\n",
+    );
+    assert_eq!(fixture.problems(), Vec::<String>::new());
+}
+
+#[test]
+fn E01_C16_fakes_in_the_default_features_of_a_ports_crate_are_rejected() {
+    let fixture = new();
+    fixture.krate("ports-trust", &["types"], "");
+    add_to_manifest(
+        &fixture,
+        "ports-trust",
+        "\n[features]\nfakes = []\ndefault = [\"fakes\"]\n",
+    );
+    assert!(mentions(
+        &fixture.problems(),
+        &["ports-trust", "default", "fakes"]
+    ));
 }

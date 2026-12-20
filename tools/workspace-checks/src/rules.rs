@@ -1,11 +1,11 @@
-//! The dependency rules of the design (2.10, rules 1, 2, 4 and 8) as checks on a workspace.
+//! The dependency rules of the design (2.10, rules 1, 2, 3, 4 and 8) as checks on a workspace.
 //!
 //! Each check returns one line for each violation; an empty list means the rule holds.
 
 use std::fs;
 use std::path::Path;
 
-use crate::graph::{Graph, Package, SHELL_CRATE};
+use crate::graph::{DependencyKind, Graph, Package, SHELL_CRATE};
 use crate::{license, source};
 
 /// The only crate that may use the network.
@@ -188,13 +188,93 @@ pub fn licenses(graph: &Graph) -> Vec<String> {
     problems
 }
 
-/// Runs the four checks on the workspace at `root`.
+/// Name of the feature that switches on the fakes of a ports crate.
+const FAKES_FEATURE: &str = "fakes";
+
+fn is_ports(package: &Package) -> bool {
+    package.name == "ports" || package.name.starts_with("ports-")
+}
+
+/// Rule 3, first half: every port (a public trait of a ports crate) has a fake, a struct named
+/// `Fake` and the name of the trait.
+pub fn ports_have_fakes(graph: &Graph) -> Result<Vec<String>, String> {
+    let mut problems = Vec::new();
+    for package in graph.members().filter(|package| is_ports(package)) {
+        let mut code = String::new();
+        for (_, file) in code_of(graph, package)? {
+            code.push_str(&file);
+            code.push('\n');
+        }
+        for port in source::words_after(&code, "pub trait") {
+            let fake = format!("Fake{port}");
+            if !source::words_after(&code, "struct").contains(&fake) {
+                problems.push(format!(
+                    "{}: the port {port} has no fake {fake}",
+                    package.name
+                ));
+            }
+        }
+    }
+    Ok(problems)
+}
+
+/// Rule 3, second half: fakes reach tests only. No package other than a test build may switch on
+/// the `fakes` feature, and no ports crate switches it on by default. The ports crates refuse to
+/// compile a release build with the feature, see `compile_error!` in each of them.
+pub fn fakes_stay_in_tests(graph: &Graph) -> Result<Vec<String>, String> {
+    let mut problems = Vec::new();
+    for package in graph.members() {
+        if kind(graph, package) == Kind::Tool {
+            continue;
+        }
+        for dependency in &package.declared {
+            if dependency.kind != DependencyKind::Dev
+                && dependency
+                    .features
+                    .iter()
+                    .any(|feature| feature == FAKES_FEATURE)
+            {
+                problems.push(format!(
+                    "{} -> {}: switches on {FAKES_FEATURE} outside dev-dependencies",
+                    package.name, dependency.name
+                ));
+            }
+        }
+        if is_ports(package) {
+            let manifest = read(&package.folder.join("Cargo.toml"))?;
+            if default_features(&manifest).contains(FAKES_FEATURE) {
+                problems.push(format!(
+                    "{}: {FAKES_FEATURE} is in the default features",
+                    package.name
+                ));
+            }
+        }
+    }
+    Ok(problems)
+}
+
+/// The text of the `default` line of the `[features]` section.
+fn default_features(manifest: &str) -> String {
+    let mut inside = false;
+    for line in manifest.lines().map(|line| line.trim()) {
+        if line.starts_with('[') {
+            inside = line == "[features]";
+        } else if inside && line.replace(' ', "").starts_with("default=") {
+            return line.to_owned();
+        }
+    }
+    String::new()
+}
+
+/// Runs the checks on the workspace at `root`.
 pub fn check_workspace(root: &Path, locked: bool) -> Result<Vec<String>, String> {
     let graph = Graph::load(root, locked)?;
     let mut problems = module_borders(&graph);
     problems.extend(network_use(&graph)?);
     problems.extend(unsafe_use(&graph)?);
     problems.extend(licenses(&graph));
+    problems.extend(ports_have_fakes(&graph)?);
+    problems.extend(fakes_stay_in_tests(&graph)?);
     Ok(problems)
 }
 
