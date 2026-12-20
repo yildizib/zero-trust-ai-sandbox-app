@@ -2,10 +2,10 @@
 id: T07
 epic: E01
 title: Create the desktop shell
-status: in_progress
+status: completed
 issue: 79
 branch: feature/79/desktop-shell
-pr:
+pr: 98
 ---
 ## Goal
 An empty macOS window runs on top of the core with almost no rights.
