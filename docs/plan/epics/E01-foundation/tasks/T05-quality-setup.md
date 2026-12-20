@@ -2,10 +2,10 @@
 id: T05
 epic: E01
 title: Set up the quality checks
-status: in_progress
+status: completed
 issue: 77
 branch: feature/77/quality-setup
-pr:
+pr: 86
 ---
 ## Goal
 The kit's quick layer and evidence work for Rust and TypeScript.
