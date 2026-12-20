@@ -11,8 +11,8 @@ Risk level (low/medium/high): high (vault, policy engine, crypto, network proxy)
 Maximum epic duration: not decided
 Critical core (tested on every change): policy engine, vault, audit log, output filters, network proxy (T-Sec areas)
 Setup command (installs dependencies; full QA runs it first, SETUP_CMD): none needed for Rust (cargo fetches what `Cargo.lock` names); for the interface `pnpm install --frozen-lockfile` from E01-T07
-Static check command: cargo clippy --workspace --all-targets --locked -- -D warnings (planned for the UI: ESLint)
-Format command: cargo fmt --all -- --check (planned for the UI: Prettier)
+Static check command: cargo clippy --workspace --all-targets --locked -- -D warnings, pnpm --dir ui typecheck, pnpm --dir ui lint
+Format command: cargo fmt --all -- --check, pnpm --dir ui format:check
 Method to find affected modules (dependency graph): not set (planned: cargo workspace dependency graph)
 Build command for affected modules: not set
 Targeted test command: cargo test --workspace --locked --quiet
