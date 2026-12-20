@@ -32,3 +32,5 @@ The workflow could not be run before the pull request: GitHub shows the first re
 Windows runs through `cargo check` only (no linker needed for pure Rust). A rust target was installed for it once: `rustup target add x86_64-pc-windows-msvc`. The macOS app itself is built from E01-T07 on (`cargo tauri build`); until then the build covers the workspace.
 Also renewed: the pull request template and the issue templates, which named the old plan.
 Cache (issue 90): the workflow keeps the cargo registry and `target/` in `actions/cache`, keyed by the Rust version and `Cargo.lock`, with a prefix fallback so a changed lock file still starts from the last build. A run on `develop` after a merge fills the cache for new pull requests. Before: the quick layer took 5 min 18 s on a clean runner.
+Measured (issue 90): first run on a cold cache 7 min 56 s (it fills the cache); the second run is measured on the same pull request.
+
