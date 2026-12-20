@@ -20,3 +20,4 @@ Hardware protection can be added later without touching the vault.
 
 ## Notes
 Design 2.24, 3.6; A20.
+Why without the Apple membership at first (user's decision, 2026-12-20): Touch ID and Secure Enclave most likely need an identity issued by Apple, which comes with the paid membership; this is not tested yet. Joining early would cost money before there is a usable app. Until the hardware slot exists, the strength of the password decides how well a stolen data folder is protected. Look at it again before the app is given to anyone else, or when the user joins the Apple program.

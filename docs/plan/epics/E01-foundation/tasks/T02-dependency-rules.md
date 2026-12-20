@@ -28,3 +28,4 @@ How it works: `tools/workspace-checks` reads the package graph from cargo and ch
 - Rule 4 uses a license list in `license.rs` (permissive licenses only; MPL and all GPL variants are out). Adding a license is a decision for the user.
 - A crate named `platform-*` may use `unsafe`; other crates must be named by the design to be exempt.
 
+Why our own checks (decided 2026-12-20): review by hand is not reliable. `cargo-deny` covers licenses and bans but not the module borders, so there would be one more tool and two places with rules. One small crate covers all four, but we maintain it. Look at it again if it needs much maintenance, or if a needed package has a license outside the list (Tauri's dependencies may, T07). The borders themselves are in `docs/architecture/adr/0002-module-borders-and-network-exit.md`.

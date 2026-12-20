@@ -4,7 +4,7 @@ Fill this in for every new project. It belongs to the project: `/devflow update`
 
 ```
 Project: Zero Trust AI Sandbox App (vendor-neutral, security-first desktop AI app; Phase 0, core skeleton)
-Language and tools: Rust core and plugins (pure-Rust preferred, ADR 0005 in git history), TypeScript + React (Vite) UI, Tauri 2, SQLite + SQLCipher; macOS first
+Language and tools: Rust core and plugins (pure-Rust preferred, see E01-T01), TypeScript + React (Vite) UI, Tauri 2, SQLite + SQLCipher; macOS first
 Repo provider (GitHub: gh CLI | GitLab: glab): GitHub (gh)
 Mobile project (yes/no): no (mobile companion is Phase 6)
 Risk level (low/medium/high): high (vault, policy engine, crypto, network proxy)
