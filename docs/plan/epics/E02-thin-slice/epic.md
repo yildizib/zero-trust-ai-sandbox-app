@@ -1,8 +1,8 @@
 ---
 id: E02
 title: Thin slice
-status: created
-issue:
+status: in_progress
+issue: 105
 ---
 ## Goal
 One user message travels through every layer and back: model, tool call, policy decision, event log, window. The interfaces are frozen on top of it.
