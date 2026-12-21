@@ -2,10 +2,10 @@
 id: T06
 epic: E02
 title: Show the conversation
-status: in_progress
+status: completed
 issue: 116
 branch: feature/116/chat-view
-pr:
+pr: 117
 ---
 ## Goal
 The user can send a message and watch the answer and the tool call.
