@@ -1,8 +1,8 @@
 ---
 id: E03
 title: Vault
-status: created
-issue:
+status: in_progress
+issue: 121
 ---
 ## Goal
 Secrets live in an encrypted file and can be used but never read by the rest of the app.
