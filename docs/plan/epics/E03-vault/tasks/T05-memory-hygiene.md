@@ -2,10 +2,10 @@
 id: T05
 epic: E03
 title: Protect secrets in memory
-status: created
-issue:
-branch:
-pr:
+status: completed
+issue: 130
+branch: feature/130/secrets-in-memory
+pr: 131
 ---
 ## Goal
 A secret exists in plain form only for the moment it is used.

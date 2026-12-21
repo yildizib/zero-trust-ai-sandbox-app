@@ -3,6 +3,8 @@
 mod codec;
 mod crypto;
 mod error;
+#[cfg(test)]
+mod hygiene;
 mod recovery;
 mod usage;
 mod vault;

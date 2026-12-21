@@ -18,7 +18,7 @@ use types::ProjectId;
 use zeroize::Zeroizing;
 
 use crate::codec::{Reader, Writer};
-use crate::crypto::{self, KdfParams, Key, NONCE_LEN, TAG_LEN};
+use crate::crypto::{self, KdfParams, Key, NONCE_LEN, SecretBytes, TAG_LEN};
 use crate::error::VaultError;
 use crate::recovery::RecoveryKey;
 
@@ -243,6 +243,16 @@ fn parse(bytes: &[u8]) -> Result<Parsed, VaultError> {
     })
 }
 
+impl std::fmt::Debug for Vault {
+    /// Shows a placeholder: no key, name or value is printed.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Vault")
+            .field("secrets", &self.records.len())
+            .field("keys", &"[redacted]")
+            .finish()
+    }
+}
+
 /// An open vault. The master key stays in memory until the value is dropped.
 pub struct Vault {
     path: PathBuf,
@@ -425,7 +435,7 @@ impl Vault {
 
     /// The entry and the value of a secret, for the vault's own operations. Nothing outside the crate
     /// can call this, and no public function returns what it returns.
-    pub(crate) fn lookup(&self, id: SecretId) -> Result<(Entry, Zeroizing<Vec<u8>>), VaultError> {
+    pub(crate) fn lookup(&self, id: SecretId) -> Result<(Entry, SecretBytes), VaultError> {
         let record = self
             .records
             .iter()
@@ -443,7 +453,7 @@ impl Vault {
     }
 
     #[cfg(test)]
-    pub(crate) fn value(&self, id: SecretId) -> Result<Zeroizing<Vec<u8>>, VaultError> {
+    pub(crate) fn value(&self, id: SecretId) -> Result<SecretBytes, VaultError> {
         Ok(self.lookup(id)?.1)
     }
 
@@ -460,7 +470,7 @@ impl Vault {
         let name = text(reader.blob()?)?;
         let scope = text(reader.blob()?)?;
         let project = ProjectId(reader.u64()?);
-        let value = Zeroizing::new(reader.blob()?.to_vec());
+        let value = SecretBytes::new(reader.blob()?.to_vec());
         if !reader.is_done() {
             return Err(VaultError::Damaged);
         }
@@ -553,7 +563,7 @@ struct Plain {
     name: String,
     project: ProjectId,
     scope: String,
-    value: Zeroizing<Vec<u8>>,
+    value: SecretBytes,
 }
 
 fn text(bytes: &[u8]) -> Result<String, VaultError> {

@@ -13,8 +13,8 @@ workspace = true
 thiserror.workspace = true
 types.workspace = true
 ports-trust.workspace = true
-argon2 = { workspace = true, features = ["alloc"] }
-chacha20poly1305 = { workspace = true, features = ["alloc"] }
+argon2 = { workspace = true, features = ["alloc", "zeroize"] }
+chacha20poly1305 = { workspace = true, features = ["alloc", "zeroize"] }
 ed25519-dalek = { workspace = true, features = ["zeroize"] }
 getrandom = { workspace = true }
 hkdf = { workspace = true }
