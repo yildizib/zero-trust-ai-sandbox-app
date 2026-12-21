@@ -159,3 +159,18 @@ pub(crate) fn digest(parts: &[&[u8]]) -> [u8; 32] {
     }
     hasher.finalize().into()
 }
+
+/// HMAC-SHA-256 with a secret of any length as the key.
+pub(crate) fn hmac_with(secret: &[u8], data: &[u8]) -> Result<[u8; TAG_LEN], VaultError> {
+    let mut mac = Hmac::<Sha256>::new_from_slice(secret).map_err(|_| VaultError::Damaged)?;
+    mac.update(data);
+    Ok(mac.finalize().into_bytes().into())
+}
+
+/// An Ed25519 signature of `message` with the 32-byte seed `seed`; `None` when the seed has another length.
+pub(crate) fn sign_ed25519(seed: &[u8], message: &[u8]) -> Option<[u8; 64]> {
+    use ed25519_dalek::{Signer as _, SigningKey};
+    let seed: [u8; 32] = seed.try_into().ok()?;
+    let signing = SigningKey::from_bytes(&seed);
+    Some(signing.sign(message).to_bytes())
+}

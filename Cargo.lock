@@ -3595,8 +3595,10 @@ dependencies = [
  "hex-literal",
  "hkdf",
  "hmac",
+ "ports-trust",
  "sha2",
  "thiserror 2.0.21",
+ "types",
  "zeroize",
 ]
 
