@@ -1,7 +1,7 @@
 ---
 id: E01
 title: Foundation
-status: in_progress
+status: completed
 issue: 72
 ---
 ## Goal
