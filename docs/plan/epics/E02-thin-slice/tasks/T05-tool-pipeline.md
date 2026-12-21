@@ -2,10 +2,10 @@
 id: T05
 epic: E02
 title: Write the first tool call pipeline
-status: in_progress
+status: completed
 issue: 114
 branch: feature/114/tool-pipeline
-pr:
+pr: 115
 ---
 ## Goal
 A model request becomes an action only after schema check and policy decision.
