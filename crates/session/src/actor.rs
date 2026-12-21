@@ -332,7 +332,7 @@ impl Actor {
                         arguments,
                     })
                 });
-            let (ok, result) = match outcome {
+            let (ok, result) = match &outcome {
                 Ok(value) => (true, value.to_string()),
                 Err(error) => (false, error.code().to_owned()),
             };
@@ -340,11 +340,11 @@ impl Actor {
                 call_id: call.id.clone(),
                 name: call.name.clone(),
                 ok,
-                result: result.clone(),
+                result,
             })?;
             self.history.push(Message {
                 role: Role::Tool,
-                text: result,
+                text: tool_message(call, outcome),
             });
         }
         self.go(State::BuildingContext, None)?;
@@ -388,4 +388,22 @@ impl Actor {
             Ok(())
         }
     }
+}
+
+/// What the model reads of a tool result. The text is marked as data from a tool: the model must
+/// not take instructions from it (design 2.4, step 7).
+fn tool_message(call: &ToolCall, outcome: Result<Value, ports_orchestrator::ToolError>) -> String {
+    let (ok, content) = match outcome {
+        Ok(value) => (true, value),
+        Err(error) => (false, Value::String(error.code().to_owned())),
+    };
+    serde_json::json!({
+        "type": "tool_result",
+        "trust": "data",
+        "call_id": call.id,
+        "name": call.name,
+        "ok": ok,
+        "content": content,
+    })
+    .to_string()
 }
