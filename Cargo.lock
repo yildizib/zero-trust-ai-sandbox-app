@@ -2158,6 +2158,9 @@ version = "0.0.0"
 [[package]]
 name = "proxy"
 version = "0.0.0"
+dependencies = [
+ "ports-model",
+]
 
 [[package]]
 name = "quick-xml"

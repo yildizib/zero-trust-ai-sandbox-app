@@ -2,10 +2,10 @@
 id: T02
 epic: E02
 title: Write the proxy with one allowed target
-status: created
-issue:
-branch:
-pr:
+status: completed
+issue: 108
+branch: feature/108/loopback-proxy
+pr: 109
 ---
 ## Goal
 The only way out of the core leads to the configured local Ollama address.
