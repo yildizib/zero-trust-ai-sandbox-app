@@ -1,0 +1,659 @@
+{
+  "epic": "E01",
+  "tag": "epic-E01-rc2",
+  "commit": "824e860",
+  "date": "2026-12-21 03:44",
+  "criteria": {
+    "E01-C1": {
+      "kind": "automatic",
+      "subtask": "T01",
+      "text": "`cargo build --locked` succeeds from a fresh checkout.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::workspace.E01_C1_builds_from_a_fresh_checkout"
+      ],
+      "test_file": [
+        "tools/task-check/tests/check.rs",
+        "tools/task-check/src/lib.rs",
+        "tools/workspace-checks/tests/workspace.rs"
+      ]
+    },
+    "E01-C2": {
+      "kind": "automatic",
+      "subtask": "T01",
+      "text": "`vault`, `policy`, `filter` and `proxy` are separate crates.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::workspace.E01_C2_security_modules_are_separate_crates"
+      ],
+      "test_file": [
+        "tools/task-check/tests/check.rs",
+        "tools/workspace-checks/tests/workspace.rs"
+      ]
+    },
+    "E01-C3": {
+      "kind": "automatic",
+      "subtask": "T01",
+      "text": "No core crate depends on Tauri; only the shell crate does.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks.graph::tests::E01_C3_a_core_crate_cannot_use_the_shell",
+        "workspace-checks.graph::tests::E01_C3_tauri_is_found_behind_another_package",
+        "workspace-checks.graph::tests::E01_C3_the_shell_may_use_tauri",
+        "workspace-checks::workspace.E01_C3_only_the_shell_depends_on_tauri"
+      ],
+      "test_file": [
+        "tools/task-check/tests/check.rs",
+        "tools/workspace-checks/tests/workspace.rs",
+        "tools/workspace-checks/src/graph.rs"
+      ]
+    },
+    "E01-C33": {
+      "kind": "automatic",
+      "subtask": "T01",
+      "text": "A build with `--locked` fails when `Cargo.lock` does not match the manifests.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::workspace.E01_C33_a_locked_build_fails_when_the_lock_file_does_not_match_the_manifests"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/workspace.rs"
+      ]
+    },
+    "E01-C4": {
+      "kind": "automatic",
+      "subtask": "T02",
+      "text": "A test crate that depends on the concrete crate of another module is rejected; only `app` may wire modules.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::rules.E01_C4_a_contract_crate_cannot_depend_on_a_module",
+        "workspace-checks::rules.E01_C4_app_may_connect_every_module",
+        "workspace-checks::rules.E01_C4_a_module_cannot_depend_on_the_concrete_crate_of_another",
+        "workspace-checks::rules.E01_C4_the_shell_may_use_app_but_no_module"
+      ],
+      "test_file": [
+        "tools/task-check/tests/check.rs",
+        "tools/workspace-checks/tests/rules.rs"
+      ]
+    },
+    "E01-C5": {
+      "kind": "automatic",
+      "subtask": "T02",
+      "text": "A test crate other than `proxy` that adds a network library is rejected.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks.source::tests::E01_C5_socket_types_are_found_as_whole_words",
+        "workspace-checks::rules.E01_C5_the_net_feature_of_tokio_counts_as_a_network_library",
+        "workspace-checks::rules.E01_C5_a_network_library_outside_proxy_is_rejected",
+        "workspace-checks::rules.E01_C5_opening_a_socket_outside_proxy_is_rejected"
+      ],
+      "test_file": [
+        "tools/task-check/tests/check.rs",
+        "tools/workspace-checks/tests/rules.rs",
+        "tools/workspace-checks/src/source.rs"
+      ]
+    },
+    "E01-C6": {
+      "kind": "automatic",
+      "subtask": "T02",
+      "text": "`unsafe` code outside the platform crates is rejected.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks.source::tests::E01_C6_lifetimes_do_not_hide_code",
+        "workspace-checks.source::tests::E01_C6_the_word_in_comments_and_text_is_ignored",
+        "workspace-checks.source::tests::E01_C6_unsafe_code_is_found",
+        "workspace-checks::rules.E01_C6_a_crate_that_does_not_inherit_the_lints_is_rejected",
+        "workspace-checks::rules.E01_C6_a_workspace_that_does_not_forbid_unsafe_code_is_rejected",
+        "workspace-checks::rules.E01_C6_platform_crates_may_use_unsafe_code",
+        "workspace-checks::rules.E01_C6_unsafe_code_outside_platform_crates_is_rejected"
+      ],
+      "test_file": [
+        "tools/task-check/tests/check.rs",
+        "tools/workspace-checks/tests/rules.rs",
+        "tools/workspace-checks/src/source.rs"
+      ]
+    },
+    "E01-C7": {
+      "kind": "automatic",
+      "subtask": "T02",
+      "text": "A dependency with a license outside the allowed list is rejected.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks.license::tests::E01_C7_allowed_licenses_pass",
+        "workspace-checks.license::tests::E01_C7_an_unreadable_expression_is_rejected",
+        "workspace-checks.license::tests::E01_C7_other_licenses_are_rejected",
+        "workspace-checks::rules.E01_C7_a_license_outside_the_list_is_rejected"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/rules.rs",
+        "tools/workspace-checks/src/license.rs"
+      ]
+    },
+    "E01-C8": {
+      "kind": "automatic",
+      "subtask": "T02",
+      "text": "The real workspace passes all four checks.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::workspace.E01_C8_the_real_workspace_passes_all_four_checks"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/workspace.rs"
+      ]
+    },
+    "E01-C9": {
+      "kind": "automatic",
+      "subtask": "T03",
+      "text": "An event envelope survives a write and read with ID, session, sequence number, time, type name and schema version unchanged.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "types::envelope.E01_C9_envelope_keeps_every_field_through_write_and_read",
+        "types::envelope.E01_C9_large_numbers_and_negative_times_survive"
+      ],
+      "test_file": [
+        "crates/types/tests/envelope.rs",
+        "tools/task-check/tests/check.rs",
+        "tools/workspace-checks/tests/full_build.rs",
+        "tools/workspace-checks/tests/quality.rs"
+      ]
+    },
+    "E01-C10": {
+      "kind": "automatic",
+      "subtask": "T03",
+      "text": "An event with an unknown type or a newer schema version is read without losing its content.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "types::envelope.E01_C10_broken_content_of_a_known_type_is_reported_not_guessed",
+        "types::envelope.E01_C10_known_type_with_current_schema_is_read",
+        "types::envelope.E01_C10_newer_schema_version_is_read_without_losing_its_content",
+        "types::envelope.E01_C10_older_schema_version_is_still_read",
+        "types::envelope.E01_C10_unknown_type_is_read_without_losing_its_content"
+      ],
+      "test_file": [
+        "crates/types/tests/envelope.rs",
+        "tools/task-check/tests/check.rs",
+        "tools/task-check/src/lib.rs"
+      ]
+    },
+    "E01-C11": {
+      "kind": "automatic",
+      "subtask": "T03",
+      "text": "A session records its origin (user, scheduled, child) and an optional parent session.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "types::session.E01_C11_child_session_names_its_parent",
+        "types::session.E01_C11_origin_and_parent_survive_write_and_read",
+        "types::session.E01_C11_user_session_has_no_parent",
+        "types::session.E01_C11_scheduled_session_has_no_parent"
+      ],
+      "test_file": [
+        "crates/types/tests/session.rs"
+      ]
+    },
+    "E01-C12": {
+      "kind": "automatic",
+      "subtask": "T03",
+      "text": "A derived permission set can never contain a permission that its parent lacks.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "types::delegation.E01_C12_derived_set_drops_what_the_parent_lacks",
+        "types::delegation.E01_C12_a_grandchild_is_within_the_grandparent",
+        "types::delegation.E01_C12_derived_set_keeps_what_the_parent_has_and_was_asked_for",
+        "types::delegation.E01_C12_empty_parent_gives_an_empty_set",
+        "types::delegation.E01_C12_no_request_gives_a_permission_the_parent_lacks"
+      ],
+      "test_file": [
+        "crates/types/tests/delegation.rs"
+      ]
+    },
+    "E01-C13": {
+      "kind": "automatic",
+      "subtask": "T03",
+      "text": "The parts of a split budget can never add up to more than the parent budget.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "types::delegation.E01_C13_a_child_can_split_its_own_share_again",
+        "types::delegation.E01_C13_a_split_gives_at_most_what_is_left",
+        "types::delegation.E01_C13_a_split_gives_the_child_what_it_asked_for_when_there_is_enough",
+        "types::delegation.E01_C13_parts_never_add_up_to_more_than_the_parent_and_nothing_is_lost"
+      ],
+      "test_file": [
+        "crates/types/tests/delegation.rs",
+        "tools/workspace-checks/tests/quality.rs"
+      ]
+    },
+    "E01-C14": {
+      "kind": "automatic",
+      "subtask": "T04",
+      "text": "Each module group has its own ports crate, and no ports crate depends on a module crate.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::rules.E01_C14_a_module_may_use_the_ports_of_any_group",
+        "workspace-checks::rules.E01_C14_a_ports_crate_cannot_depend_on_a_module_crate",
+        "workspace-checks::workspace.E01_C14_no_ports_crate_of_the_workspace_depends_on_a_module",
+        "workspace-checks::workspace.E01_C14_every_group_with_ports_has_its_own_ports_crate"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/rules.rs",
+        "tools/workspace-checks/tests/workspace.rs"
+      ]
+    },
+    "E01-C15": {
+      "kind": "automatic",
+      "subtask": "T04",
+      "text": "Every port has a fake, and a test runs a module against fakes only.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "filter::masking.E01_C15_filter_leaves_text_without_a_hit_unchanged",
+        "filter::masking.E01_C15_filter_masks_everything_when_the_matcher_answers_nonsense",
+        "filter::masking.E01_C15_filter_masks_what_the_fake_matcher_finds",
+        "filter::masking.E01_C15_a_range_inside_a_character_masks_everything",
+        "filter::masking.E01_C15_overlapping_hits_become_one_mask",
+        "workspace-checks::rules.E01_C15_a_port_without_a_fake_is_rejected",
+        "workspace-checks::rules.E01_C15_a_port_with_a_fake_passes",
+        "workspace-checks::rules.E01_C15_a_trait_in_a_comment_needs_no_fake"
+      ],
+      "test_file": [
+        "crates/filter/tests/masking.rs",
+        "tools/workspace-checks/tests/rules.rs"
+      ]
+    },
+    "E01-C16": {
+      "kind": "automatic",
+      "subtask": "T04",
+      "text": "A release build that contains a fake fails.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::rules.E01_C16_fakes_in_the_default_features_of_a_ports_crate_are_rejected",
+        "workspace-checks::rules.E01_C16_enabling_fakes_in_dev_dependencies_is_allowed",
+        "workspace-checks::rules.E01_C16_enabling_fakes_outside_dev_dependencies_is_rejected",
+        "workspace-checks::workspace.E01_C16_a_release_build_with_fakes_fails_and_one_without_passes"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/rules.rs",
+        "tools/workspace-checks/tests/workspace.rs"
+      ]
+    },
+    "E01-C17": {
+      "kind": "automatic",
+      "subtask": "T05",
+      "text": "`quick.sh` fails for a formatting error, a lint error, a failing unit test and a planted fake secret.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::quality.E01_C17_quick_layer_fails_for_each_planted_defect_and_passes_without"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/quality.rs"
+      ]
+    },
+    "E01-C18": {
+      "kind": "automatic",
+      "subtask": "T05",
+      "text": "The test run writes JUnit XML in which the criterion ID of a Rust test can be read.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::quality.E01_C18_test_run_writes_junit_xml_with_the_criterion_ids_of_rust_tests"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/quality.rs"
+      ]
+    },
+    "E01-C19": {
+      "kind": "automatic",
+      "subtask": "T05",
+      "text": "The dependency scan fails for a crate version with a known vulnerability.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::quality.E01_C19_dependency_scan_fails_for_a_version_with_a_known_vulnerability",
+        "workspace-checks::quality.E01_C19_dependency_scan_passes_when_nothing_is_vulnerable"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/quality.rs"
+      ]
+    },
+    "E01-C20": {
+      "kind": "manual",
+      "subtask": "T05",
+      "text": "`docs/coding-standards.md` is filled in and you agree with it.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:45",
+      "note": "User answered YES in chat on 2026-12-20; recorded again on the E01 rc2 evidence"
+    },
+    "E01-C44": {
+      "kind": "automatic",
+      "subtask": "T05",
+      "text": "The secret scan of the whole history reports no finding for the checksum files of the old `vendor/` folder (commit 99649f5). It still reports the same content in any other commit or any other file, and a value that is not a SHA-256 checksum in those files.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::quality.E01_C44_scan_of_the_whole_history_has_no_findings",
+        "workspace-checks::quality.E01_C44_exception_covers_only_checksums_in_the_checksum_files_of_one_commit"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/quality.rs"
+      ]
+    },
+    "E01-C21": {
+      "kind": "automatic",
+      "subtask": "T06",
+      "text": "The task check fails when a pull request completes a sub-task whose criterion has no tagged test.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "task-check::check.E01_C21_completing_a_task_with_an_untested_criterion_fails",
+        "task-check::check.E01_C21_a_name_in_a_comment_does_not_count",
+        "task-check::check.E01_C21_a_test_after_a_string_with_a_comment_marker_is_still_found",
+        "task-check::check.E01_C21_the_test_of_c10_does_not_prove_c1",
+        "task-check::check.E01_C21_a_manual_criterion_needs_no_test",
+        "task-check::check.E01_C21_a_task_that_is_new_and_already_completed_is_checked_too",
+        "task-check::check.E01_C21_the_binary_exits_with_an_error_and_names_the_criterion",
+        "task-check::check.E01_C21_every_criterion_with_its_test_passes"
+      ],
+      "test_file": [
+        "tools/task-check/tests/check.rs"
+      ]
+    },
+    "E01-C22": {
+      "kind": "automatic",
+      "subtask": "T06",
+      "text": "The task check passes for a pull request that completes no sub-task.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "task-check::check.E01_C22_a_task_that_stays_in_progress_passes_with_untested_criteria",
+        "task-check::check.E01_C22_a_task_that_was_completed_before_is_not_checked_again",
+        "task-check::check.E01_C22_a_pull_request_that_completes_no_task_passes"
+      ],
+      "test_file": [
+        "tools/task-check/tests/check.rs"
+      ]
+    },
+    "E01-C23": {
+      "kind": "manual",
+      "subtask": "T06",
+      "text": "A merge into `develop` with a failing quick layer is shown as failed on GitHub.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:45",
+      "note": "User answered YES in chat on 2026-12-20; recorded again on the E01 rc2 evidence"
+    },
+    "E01-C24": {
+      "kind": "automatic",
+      "subtask": "T06",
+      "text": "The full QA fails when the macOS app, or the core for Linux or Windows, does not build.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::full_build.E01_C24_full_build_fails_when_the_windows_build_fails",
+        "workspace-checks::full_build.E01_C24_full_build_fails_when_the_linux_build_fails",
+        "workspace-checks::full_build.E01_C24_a_defect_of_one_platform_does_not_fail_the_other_builds",
+        "workspace-checks::full_build.E01_C24_full_build_fails_when_the_macos_build_fails"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/full_build.rs"
+      ]
+    },
+    "E01-C30": {
+      "kind": "automatic",
+      "subtask": "T06",
+      "text": "The full QA runs the core tests on macOS and on Linux and fails when one of them fails.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::full_build.E01_C30_a_wrong_call_is_refused",
+        "workspace-checks::full_build.E01_C30_full_build_fails_when_a_core_test_fails_on_linux",
+        "workspace-checks::full_build.E01_C30_full_build_fails_when_a_core_test_fails_on_macos",
+        "workspace-checks::full_build.E01_C30_both_platforms_run_the_core_tests_by_default"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/full_build.rs"
+      ]
+    },
+    "E01-C25": {
+      "kind": "automatic",
+      "subtask": "T07",
+      "text": "The webview can call only the commands on the allow list; any other command is refused.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "app-tauri::shell.E01_C25_a_registered_command_that_is_not_on_the_allow_list_is_refused",
+        "app-tauri::shell.E01_C25_a_command_on_the_allow_list_is_answered",
+        "app-tauri::shell.E01_C25_every_other_command_is_refused"
+      ],
+      "test_file": [
+        "crates/app-tauri/tests/shell.rs"
+      ]
+    },
+    "E01-C26": {
+      "kind": "automatic",
+      "subtask": "T07",
+      "text": "The content security policy contains no remote source, and file, shell and network plugins are not enabled.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "app-tauri::configuration.E01_C26_the_webview_may_not_load_files_or_reach_the_network_by_other_ways",
+        "app-tauri::configuration.E01_C26_the_main_window_gets_the_allowed_commands_and_no_other_permission",
+        "app-tauri::configuration.E01_C26_the_content_security_policy_has_no_remote_source",
+        "app-tauri::configuration.E01_C26_no_plugin_and_no_file_shell_or_network_part_of_tauri_is_in_the_build",
+        "app-tauri::configuration.E01_C26_a_policy_with_a_remote_source_or_a_way_to_inject_code_is_found"
+      ],
+      "test_file": [
+        "crates/app-tauri/tests/configuration.rs"
+      ]
+    },
+    "E01-C27": {
+      "kind": "automatic",
+      "subtask": "T07",
+      "text": "The build fails when the generated TypeScript types differ from the Rust types.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "app-tauri::bindings.E01_C27_a_changed_missing_or_extra_file_is_found",
+        "app-tauri::bindings.E01_C27_the_committed_typescript_types_equal_the_generated_ones"
+      ],
+      "test_file": [
+        "crates/app-tauri/tests/bindings.rs"
+      ]
+    },
+    "E01-C28": {
+      "kind": "automatic",
+      "subtask": "T07",
+      "text": "The build fails when a text key exists in only one of the Turkish and English files.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "src/ui/i18n/locales.test.ts.the Turkish and English texts > E01-C28 every text key exists in both files",
+        "src/ui/i18n/locales.test.ts.the Turkish and English texts > E01-C28 a text has the same placeholders in both files",
+        "src/ui/i18n/locales.test.ts.the Turkish and English texts > E01-C28 no text is empty"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/quality.rs",
+        "ui/src/ui/i18n/locales.test.ts"
+      ]
+    },
+    "E01-C32": {
+      "kind": "automatic",
+      "subtask": "T07",
+      "text": "The test run of the interface writes JUnit XML in which the criterion ID of a TypeScript test can be read.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::quality.E01_C32_interface_test_run_writes_junit_xml_with_the_criterion_ids_of_typescript_tests"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/quality.rs"
+      ]
+    },
+    "E01-C40": {
+      "kind": "automatic",
+      "subtask": "T07",
+      "text": "The lint check of the interface fails when only-the-bridge-talks-to-the-core or a layer border of ADR 0003 is broken (a layer imports a layer above it, or a feature imports another feature).",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "src/boundaries.test.ts.the layers of the interface (ADR 0003) > E01-C40 only the bridge may import the Tauri API",
+        "src/boundaries.test.ts.the layers of the interface (ADR 0003) > E01-C40 a layer may not import a layer above it",
+        "src/boundaries.test.ts.the layers of the interface (ADR 0003) > E01-C40 a feature may not import another feature",
+        "src/boundaries.test.ts.the layers of the interface (ADR 0003) > E01-C40 the allowed lines are not reported"
+      ],
+      "test_file": [
+        "ui/src/boundaries.test.ts"
+      ]
+    },
+    "E01-C41": {
+      "kind": "automatic",
+      "subtask": "T07",
+      "text": "The interface boundary tests do not fail from the default test timeout on a slow runner (added by issue 100).",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "src/boundaries.test.ts.the interface test run > E01-C41 a test has more time than the default, so that a slow runner does not fail the first lint"
+      ],
+      "test_file": [
+        "ui/src/boundaries.test.ts"
+      ]
+    },
+    "E01-C42": {
+      "kind": "automatic",
+      "subtask": "T07",
+      "text": "The full build fails when the interface does not build, and the macOS release build holds the real interface, not the placeholder page (added by issue 100).",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::full_build.E01_C42_full_build_fails_when_the_interface_does_not_build_and_does_not_build_the_shell_without_it",
+        "workspace-checks::full_build.E01_C42_the_macos_build_holds_the_real_interface_not_the_placeholder"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/full_build.rs"
+      ]
+    },
+    "E01-C43": {
+      "kind": "automatic",
+      "subtask": "T07",
+      "text": "The lint check of the interface also reports another feature reached through a path that goes up to `features`, `app` imported from a nested feature folder, a dynamic `import()` or `require` of the Tauri API outside the bridge, and React in `domain` (added by issue 100).",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "src/boundaries.test.ts.the layers of the interface (ADR 0003) > E01-C43 a path that goes up to the features folder does not hide another feature",
+        "src/boundaries.test.ts.the layers of the interface (ADR 0003) > E01-C43 app is not imported from a nested feature folder",
+        "src/boundaries.test.ts.the layers of the interface (ADR 0003) > E01-C43 a dynamic import or require of the Tauri API is reported outside the bridge",
+        "src/boundaries.test.ts.the layers of the interface (ADR 0003) > E01-C43 the domain layer is plain TypeScript without React",
+        "src/boundaries.test.ts.the layers of the interface (ADR 0003) > E01-C43 a layer imports a layer above it by a dynamic import too"
+      ],
+      "test_file": [
+        "ui/src/boundaries.test.ts"
+      ]
+    },
+    "E01-C29": {
+      "kind": "manual",
+      "subtask": "T07",
+      "text": "The app opens on macOS and shows its version, read from the core.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:45",
+      "note": "User answered YES in chat on 2026-12-20; recorded again on the E01 rc2 evidence"
+    },
+    "E01-C34": {
+      "kind": "automatic",
+      "subtask": "T08",
+      "text": "With the `push` grant, `git push` of exactly one unprotected branch to `origin` passes without a question; force push, delete, tags, another remote and more than one ref stay blocked or asked.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::guard.E01_C34_push_without_the_grant_asks",
+        "workspace-checks::guard.E01_C34_push_with_the_grant_passes_for_one_feature_branch",
+        "workspace-checks::guard.E01_C34_push_keeps_the_old_answer_for_every_other_form_even_with_the_grant",
+        "workspace-checks::guard.E01_C34_push_to_a_protected_branch_is_blocked_with_every_grant"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/guard.rs"
+      ]
+    },
+    "E01-C35": {
+      "kind": "automatic",
+      "subtask": "T08",
+      "text": "With the `pr-close` grant, `gh pr close` passes only for an open, unmerged PR into `develop` that this session opened; otherwise the guard asks.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::guard.E01_C35_a_pr_closed_by_a_session_that_did_not_open_it_asks_even_with_all_grants",
+        "workspace-checks::guard.E01_C35_pr_close_passes_only_for_an_open_pr_into_develop_of_this_session"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/guard.rs"
+      ]
+    },
+    "E01-C36": {
+      "kind": "automatic",
+      "subtask": "T08",
+      "text": "With the `pr-edit` grant, `gh pr edit` (title, body) and `gh pr comment` pass only for a PR that this session opened and never change the base; otherwise the guard asks.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::guard.E01_C36_pr_edit_and_comment_pass_only_for_title_body_and_comments_of_this_session"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/guard.rs"
+      ]
+    },
+    "E01-C37": {
+      "kind": "automatic",
+      "subtask": "T08",
+      "text": "With the `issue-edit` grant, `gh issue edit` (title, body) and `gh issue comment` pass only for an issue that this session opened; otherwise the guard asks.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::guard.E01_C37_issue_edit_and_comment_pass_only_for_title_body_and_comments_of_this_session"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/guard.rs"
+      ]
+    },
+    "E01-C38": {
+      "kind": "automatic",
+      "subtask": "T08",
+      "text": "A commit or push to `main`, `develop` or `gh-pages` is blocked by the guard and by the git hooks whatever is granted; tags, releases and the merge of a PR that changes the agent's own rules stay as before.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::guard.E01_C38_the_rules_that_stay_closed_are_still_closed",
+        "workspace-checks::guard.E01_C38_git_hooks_block_commits_and_pushes_to_protected_branches",
+        "workspace-checks::guard.E01_C38_commits_on_protected_branches_are_blocked_by_the_guard"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/guard.rs"
+      ]
+    },
+    "E01-C39": {
+      "kind": "automatic",
+      "subtask": "T08",
+      "text": "`grants.py` lists the four new permissions with their descriptions and still refuses `grant` and `revoke` without a terminal.",
+      "result": "GREEN",
+      "date": "2026-12-21 03:44",
+      "tests": [
+        "workspace-checks::guard.E01_C39_grants_lists_the_new_permissions_and_still_needs_a_terminal"
+      ],
+      "test_file": [
+        "tools/workspace-checks/tests/guard.rs"
+      ]
+    }
+  }
+}
