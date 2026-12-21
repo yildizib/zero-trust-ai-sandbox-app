@@ -1,5 +1,7 @@
 //! Talking to a model.
 
+use crate::ToolCall;
+
 /// Who wrote a message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Role {
@@ -27,6 +29,8 @@ pub struct ModelRequest {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelReply {
     pub text: String,
+    /// Tools the model asked for, in the order it asked.
+    pub tool_calls: Vec<ToolCall>,
     pub tokens_in: u64,
     pub tokens_out: u64,
 }

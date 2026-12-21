@@ -18,6 +18,7 @@ impl FakeModelClient {
     pub fn replying(text: &str) -> Self {
         let reply = ModelReply {
             text: text.to_owned(),
+            tool_calls: Vec::new(),
             tokens_in: 1,
             tokens_out: 1,
         };

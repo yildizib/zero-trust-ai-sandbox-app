@@ -2154,6 +2154,10 @@ version = "0.0.0"
 [[package]]
 name = "providers"
 version = "0.0.0"
+dependencies = [
+ "ports-model",
+ "serde_json",
+]
 
 [[package]]
 name = "proxy"
