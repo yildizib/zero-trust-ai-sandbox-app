@@ -19,6 +19,12 @@ pub fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")
 }
 
+/// Hardens the process before any secret is loaded: core dumps are turned off for good, so a crash leaves
+/// no file that could hold a secret. The shell calls this first.
+pub fn protect_process() -> std::io::Result<()> {
+    platform_macos::disable_core_dumps()
+}
+
 /// The one session of the thin slice.
 const SESSION: SessionId = SessionId(1);
 
@@ -101,4 +107,17 @@ fn now() -> Timestamp {
             i64::try_from(since.as_millis()).unwrap_or(i64::MAX)
         });
     Timestamp(millis)
+}
+
+#[cfg(test)]
+#[allow(non_snake_case)] // criterion IDs in test names
+mod hardening_tests {
+    #[test]
+    fn E03_C19_protecting_the_process_turns_core_dumps_off() {
+        super::protect_process().expect("the limit can be set");
+        assert_eq!(
+            platform_macos::core_dump_limits().expect("the limit can be read"),
+            (0, 0)
+        );
+    }
 }

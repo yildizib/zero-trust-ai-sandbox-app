@@ -78,7 +78,8 @@ impl Vault {
                 .map_err(|_| VaultError::AuditUnavailable)
         };
         write(AuditPhase::Intent, "requested")?;
-        let outcome = check(&entry, request).and_then(|()| run(&entry, &value, operation));
+        let outcome =
+            check(&entry, request).and_then(|()| run(&entry, value.as_slice(), operation));
         match &outcome {
             Ok(_) => write(AuditPhase::Result, "done")?,
             Err(error) => write(AuditPhase::Result, &format!("refused: {error}"))?,

@@ -3,7 +3,7 @@
 //! It is shown as 14 groups of 4 characters. The first 52 characters are the key (Crockford base32) and the
 //! last 4 are a check made from the key, so a typing error is found before anything is decrypted.
 
-use zeroize::Zeroizing;
+use zeroize::{ZeroizeOnDrop, Zeroizing};
 
 use crate::crypto::{self, KEY_LEN, Key};
 use crate::error::VaultError;
@@ -18,6 +18,8 @@ const SLOT_PURPOSE: &[u8] = b"ztvault/recovery-slot/v1";
 /// The recovery key. It has no `Debug`, `Display`, `Clone` or serialization, and is wiped when dropped.
 /// The only way to read it is `display`, which is meant for the one screen that shows it.
 pub struct RecoveryKey(Key);
+
+impl ZeroizeOnDrop for RecoveryKey {}
 
 impl RecoveryKey {
     pub(crate) fn random() -> Result<Self, VaultError> {

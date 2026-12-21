@@ -53,6 +53,7 @@ name = "app"
 version = "0.0.0"
 dependencies = [
  "eventlog",
+ "platform-macos",
  "policy",
  "ports-data",
  "ports-model",
@@ -92,6 +93,7 @@ dependencies = [
  "blake2",
  "cpufeatures",
  "password-hash",
+ "zeroize",
 ]
 
 [[package]]
@@ -375,6 +377,7 @@ dependencies = [
  "cfg-if",
  "cipher",
  "cpufeatures",
+ "zeroize",
 ]
 
 [[package]]
@@ -387,6 +390,7 @@ dependencies = [
  "chacha20",
  "cipher",
  "poly1305",
+ "zeroize",
 ]
 
 [[package]]
@@ -2252,6 +2256,9 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 [[package]]
 name = "platform-macos"
 version = "0.0.0"
+dependencies = [
+ "libc",
+]
 
 [[package]]
 name = "plist"

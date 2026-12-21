@@ -65,6 +65,7 @@ pub fn context<R: tauri::Runtime>() -> tauri::Context<R> {
 
 /// Opens the window and runs until it is closed.
 pub fn run() {
+    app::protect_process().expect("turn core dumps off");
     let core = Core::start(&CoreConfig {
         model_address: MODEL_ADDRESS
             .parse()

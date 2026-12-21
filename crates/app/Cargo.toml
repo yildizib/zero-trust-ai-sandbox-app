@@ -25,6 +25,7 @@ providers.workspace = true
 session.workspace = true
 toolcall.workspace = true
 policy.workspace = true
+platform-macos.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true

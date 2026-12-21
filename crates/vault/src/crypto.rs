@@ -6,7 +6,7 @@ use chacha20poly1305::{XChaCha20Poly1305, XNonce};
 use hkdf::Hkdf;
 use hmac::{Hmac, Mac};
 use sha2::{Digest, Sha256};
-use zeroize::{Zeroize, Zeroizing};
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 use crate::error::VaultError;
 
@@ -31,11 +31,34 @@ impl Key {
     }
 }
 
-impl Drop for Key {
-    fn drop(&mut self) {
+impl Zeroize for Key {
+    fn zeroize(&mut self) {
         self.0.zeroize();
     }
 }
+
+impl Drop for Key {
+    fn drop(&mut self) {
+        self.zeroize();
+    }
+}
+
+impl ZeroizeOnDrop for Key {}
+
+/// The bytes of a stored secret. It has no `Debug`, `Display` or `Clone` and is wiped when dropped.
+pub(crate) struct SecretBytes(Zeroizing<Vec<u8>>);
+
+impl SecretBytes {
+    pub(crate) fn new(bytes: Vec<u8>) -> Self {
+        Self(Zeroizing::new(bytes))
+    }
+
+    pub(crate) fn as_slice(&self) -> &[u8] {
+        &self.0
+    }
+}
+
+impl ZeroizeOnDrop for SecretBytes {}
 
 /// How hard it is to guess a password: Argon2id memory in KiB, passes and lanes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
