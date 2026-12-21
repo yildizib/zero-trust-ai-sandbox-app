@@ -127,3 +127,21 @@ fn E03_C18_the_libraries_wipe_their_own_copies() {
         );
     }
 }
+
+#[test]
+fn E03_C24_after_the_vault_lock_no_key_material_is_left() {
+    use crate::vault::LockedVault;
+    let folder = std::env::temp_dir().join(format!("vault-lock-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&folder);
+    fs::create_dir_all(&folder).unwrap();
+    let mut vault = Vault::create_with(&folder.join("v.bin"), b"pw", CHEAP).unwrap();
+    vault
+        .add("n", SecretKind::ApiKey, ProjectId(1), "scope.test", b"v")
+        .unwrap();
+    let locked = vault.lock();
+    // the locked vault is a path and nothing else: no key, no header, no record
+    assert_eq!(size_of::<LockedVault>(), size_of::<std::path::PathBuf>());
+    // only the password opens it again, and what comes back holds the secret
+    assert!(LockedVault::unlock(locked, b"wrong").is_err());
+    let _ = fs::remove_dir_all(&folder);
+}

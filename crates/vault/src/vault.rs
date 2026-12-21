@@ -254,6 +254,23 @@ impl std::fmt::Debug for Vault {
 }
 
 /// An open vault. The master key stays in memory until the value is dropped.
+/// A vault that is closed. It holds no key and no record, only the place of its file.
+pub struct LockedVault {
+    path: PathBuf,
+}
+
+impl LockedVault {
+    /// Opens the vault again with the password.
+    pub fn unlock(self, password: &[u8]) -> Result<Vault, VaultError> {
+        Vault::open(&self.path, password)
+    }
+
+    /// Opens the vault again with the recovery key.
+    pub fn unlock_with_recovery_key(self, key: &RecoveryKey) -> Result<Vault, VaultError> {
+        Vault::open_with_recovery_key(&self.path, key)
+    }
+}
+
 pub struct Vault {
     path: PathBuf,
     header: Header,
@@ -297,6 +314,12 @@ impl Vault {
         vault.reseal_manifest()?;
         vault.save()?;
         Ok(vault)
+    }
+
+    /// Locks the vault: the master key and every record are dropped, and wiped, here. What is left knows only
+    /// the place of the file.
+    pub fn lock(self) -> LockedVault {
+        LockedVault { path: self.path }
     }
 
     /// Opens a vault. Every byte of the file is checked here: the header, the list of records and each record.
