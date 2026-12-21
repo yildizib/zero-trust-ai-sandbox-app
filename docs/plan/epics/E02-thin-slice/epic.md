@@ -1,7 +1,7 @@
 ---
 id: E02
 title: Thin slice
-status: in_progress
+status: completed
 issue: 105
 ---
 ## Goal
