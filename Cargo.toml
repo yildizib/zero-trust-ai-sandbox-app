@@ -23,6 +23,12 @@ ports-trust = { path = "crates/ports-trust" }
 ports-data = { path = "crates/ports-data" }
 ports-model = { path = "crates/ports-model" }
 ports-orchestrator = { path = "crates/ports-orchestrator" }
+eventlog = { path = "crates/eventlog" }
+proxy = { path = "crates/proxy" }
+providers = { path = "crates/providers" }
+session = { path = "crates/session" }
+toolcall = { path = "crates/toolcall" }
+policy = { path = "crates/policy" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

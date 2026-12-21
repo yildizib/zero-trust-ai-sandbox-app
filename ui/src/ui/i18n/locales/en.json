@@ -2,5 +2,17 @@
   "app.title": "zero-trust-ai-sandbox",
   "app.version": "Version {version}",
   "app.loading": "Reading the version from the core…",
-  "app.error": "The core did not answer."
+  "app.error": "The core did not answer.",
+  "chat.placeholder": "Write a message",
+  "chat.send": "Send",
+  "chat.you": "You",
+  "chat.assistant": "Assistant",
+  "chat.unfinished": "(stopped, unfinished)",
+  "chat.gap": "An event is missing. Asking the core again…",
+  "chat.failed": "The core did not answer.",
+  "tool.card": "Tool {name}",
+  "tool.requested": "Waiting for the result",
+  "tool.done": "Done",
+  "tool.refused": "Refused: the tool did not run ({reason})",
+  "tool.failed": "Did not finish ({reason})"
 }

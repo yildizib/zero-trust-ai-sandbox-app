@@ -10,10 +10,15 @@ build = "build.rs"
 [lints]
 workspace = true
 
+[features]
+# Gives the model the tool that returns a fixed text (thin slice). A release build refuses it.
+test-tool = ["app/test-tool"]
+
 [dependencies]
 app.workspace = true
 tauri.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 ts-rs.workspace = true
 
 [build-dependencies]
@@ -21,4 +26,3 @@ tauri-build.workspace = true
 
 [dev-dependencies]
 tauri = { workspace = true, features = ["test"] }
-serde_json.workspace = true

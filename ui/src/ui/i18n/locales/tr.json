@@ -2,5 +2,17 @@
   "app.title": "zero-trust-ai-sandbox",
   "app.version": "Sürüm {version}",
   "app.loading": "Sürüm çekirdekten okunuyor…",
-  "app.error": "Çekirdek yanıt vermedi."
+  "app.error": "Çekirdek yanıt vermedi.",
+  "chat.placeholder": "Bir mesaj yaz",
+  "chat.send": "Gönder",
+  "chat.you": "Sen",
+  "chat.assistant": "Asistan",
+  "chat.unfinished": "(durduruldu, bitmedi)",
+  "chat.gap": "Bir olay eksik. Çekirdeğe yeniden soruluyor…",
+  "chat.failed": "Çekirdek yanıt vermedi.",
+  "tool.card": "Araç {name}",
+  "tool.requested": "Sonuç bekleniyor",
+  "tool.done": "Tamam",
+  "tool.refused": "Reddedildi: araç çalışmadı ({reason})",
+  "tool.failed": "Bitmedi ({reason})"
 }

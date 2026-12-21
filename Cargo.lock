@@ -41,6 +41,20 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 [[package]]
 name = "app"
 version = "0.0.0"
+dependencies = [
+ "eventlog",
+ "policy",
+ "ports-data",
+ "ports-model",
+ "ports-orchestrator",
+ "ports-trust",
+ "providers",
+ "proxy",
+ "serde_json",
+ "session",
+ "toolcall",
+ "types",
+]
 
 [[package]]
 name = "app-tauri"
@@ -2074,6 +2088,10 @@ dependencies = [
 [[package]]
 name = "policy"
 version = "0.0.0"
+dependencies = [
+ "ports-trust",
+ "types",
+]
 
 [[package]]
 name = "ports-data"
