@@ -2,10 +2,10 @@
 id: T03
 epic: E02
 title: Write the OpenAI-compatible adapter
-status: in_progress
+status: completed
 issue: 110
 branch: feature/110/openai-adapter
-pr:
+pr: 111
 ---
 ## Goal
 The core talks to Ollama in its own provider-neutral message format.
