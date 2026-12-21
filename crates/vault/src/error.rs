@@ -42,6 +42,12 @@ pub enum VaultError {
     /// The audit log could not be written, so the secret was not used.
     #[error("the audit log cannot be written")]
     AuditUnavailable,
+    /// The user closed the window without answering.
+    #[error("the window was cancelled")]
+    Cancelled,
+    /// The native window could not be shown.
+    #[error("the window is not available")]
+    WindowUnavailable,
     /// The idle time before the screen locks is outside 5 to 60 minutes.
     #[error("the idle time must be from 5 to 60 minutes")]
     IdleTimeOutOfRange,

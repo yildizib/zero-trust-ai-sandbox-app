@@ -1,0 +1,18 @@
+[package]
+name = "ports-native"
+description = "Interfaces of the native windows: secret entry and confirmation outside the webview. Depends only on types."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Test doubles for the ports. Only test builds switch this on; a release build refuses it.
+fakes = []
+
+[dependencies]
+thiserror.workspace = true
+zeroize.workspace = true

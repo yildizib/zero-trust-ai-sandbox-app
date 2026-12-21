@@ -260,6 +260,13 @@ pub struct LockedVault {
 }
 
 impl LockedVault {
+    #[cfg(test)]
+    pub(crate) fn at(path: &Path) -> Self {
+        Self {
+            path: path.to_path_buf(),
+        }
+    }
+
     /// Opens the vault again with the password.
     pub fn unlock(self, password: &[u8]) -> Result<Vault, VaultError> {
         Vault::open(&self.path, password)
