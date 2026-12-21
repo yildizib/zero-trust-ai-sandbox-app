@@ -1,6 +1,6 @@
 [package]
 name = "session"
-description = "Session actor, its state machine and its lifecycle hooks."
+description = "The session actor and its state machine."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,3 +8,16 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+types.workspace = true
+ports-data.workspace = true
+ports-model.workspace = true
+ports-orchestrator.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+ports-data = { workspace = true, features = ["fakes"] }
+ports-orchestrator = { workspace = true, features = ["fakes"] }

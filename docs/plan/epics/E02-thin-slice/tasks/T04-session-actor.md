@@ -2,9 +2,9 @@
 id: T04
 epic: E02
 title: Write the session actor
-status: created
-issue:
-branch:
+status: in_progress
+issue: 112
+branch: feature/112/session-actor
 pr:
 ---
 ## Goal

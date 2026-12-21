@@ -1,6 +1,6 @@
 //! Talking to a model.
 
-use crate::ToolCall;
+use crate::{StreamEvent, ToolCall};
 
 /// Who wrote a message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -8,6 +8,8 @@ pub enum Role {
     System,
     User,
     Assistant,
+    /// The result of a tool, given back to the model as data.
+    Tool,
 }
 
 /// One message of a conversation.
@@ -46,8 +48,26 @@ pub enum ModelError {
     Refused,
 }
 
+/// What the receiver of an answer in progress wants next.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Flow {
+    /// Keep sending.
+    Continue,
+    /// Stop here; what was sent so far stays valid.
+    Stop,
+}
+
 /// A model of one vendor, reached through the proxy.
 pub trait ModelClient: Send + Sync {
     /// Sends `request` and waits for the whole answer.
     fn complete(&self, request: &ModelRequest) -> Result<ModelReply, ModelError>;
+
+    /// Sends `request` and passes the answer to `sink` event by event, until the answer ends
+    /// (`End` or `Failed` is the last event) or `sink` says `Stop`. A failure before the
+    /// first event is an error; a failure after it is a `Failed` event.
+    fn stream(
+        &self,
+        request: &ModelRequest,
+        sink: &mut dyn FnMut(StreamEvent) -> Flow,
+    ) -> Result<(), ModelError>;
 }

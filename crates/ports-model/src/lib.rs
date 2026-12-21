@@ -12,6 +12,6 @@ mod stream;
 #[cfg(feature = "fakes")]
 pub mod fakes;
 
-pub use client::{Message, ModelClient, ModelError, ModelReply, ModelRequest, Role};
+pub use client::{Flow, Message, ModelClient, ModelError, ModelReply, ModelRequest, Role};
 pub use network::{HttpRequest, HttpResponse, Method, Network, NetworkError};
 pub use stream::{StreamError, StreamEvent, ToolCall};

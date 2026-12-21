@@ -5,7 +5,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use ports_model::{
-    HttpRequest, Message, Method, ModelClient, ModelError, ModelReply, ModelRequest, Network,
+    Flow, HttpRequest, Message, Method, ModelClient, ModelError, ModelReply, ModelRequest, Network,
     NetworkError, Role, StreamError, StreamEvent, ToolCall,
 };
 use serde_json::{Value, json};
@@ -216,6 +216,19 @@ impl OpenAiCompatible {
 
 impl ModelClient for OpenAiCompatible {
     fn complete(&self, request: &ModelRequest) -> Result<ModelReply, ModelError> {
+        let mut events = Vec::new();
+        self.stream(request, &mut |event| {
+            events.push(event);
+            Flow::Continue
+        })?;
+        collect(events)
+    }
+
+    fn stream(
+        &self,
+        request: &ModelRequest,
+        sink: &mut dyn FnMut(StreamEvent) -> Flow,
+    ) -> Result<(), ModelError> {
         let response = self
             .network
             .send(&HttpRequest {
@@ -240,10 +253,17 @@ impl ModelClient for OpenAiCompatible {
             _ => return Err(ModelError::Unavailable),
         }
 
+        // The network port hands over the whole answer, so the events are passed on from it
+        // one by one; a network port that streams would pass them on as they arrive.
         let mut parser = StreamParser::new();
         let mut events = parser.feed(&response.body);
         events.extend(parser.finish());
-        collect(events)
+        for event in events {
+            if sink(event) == Flow::Stop {
+                break;
+            }
+        }
+        Ok(())
     }
 }
 
@@ -292,6 +312,7 @@ fn message_json(message: &Message) -> Value {
         Role::System => "system",
         Role::User => "user",
         Role::Assistant => "assistant",
+        Role::Tool => "tool",
     };
     json!({ "role": role, "content": message.text })
 }
