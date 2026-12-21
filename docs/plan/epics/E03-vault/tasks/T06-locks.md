@@ -2,10 +2,10 @@
 id: T06
 epic: E03
 title: Add screen lock, vault lock and keep-awake
-status: created
-issue:
-branch:
-pr:
+status: completed
+issue: '132'
+branch: feature/'132'/locks
+pr: 133
 ---
 ## Goal
 An unattended computer closes itself without stopping long work at once.

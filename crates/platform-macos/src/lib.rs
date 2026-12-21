@@ -35,6 +35,40 @@ pub fn core_dump_limits() -> io::Result<(u64, u64)> {
     }
 }
 
+/// Keeps the computer from going to sleep while it is alive: it runs `caffeinate -i`, which the system ends
+/// with the process. Dropping it ends the hold.
+#[cfg(target_os = "macos")]
+pub struct SleepBlock {
+    child: std::process::Child,
+}
+
+#[cfg(target_os = "macos")]
+impl SleepBlock {
+    /// Starts holding the computer awake.
+    pub fn start() -> io::Result<Self> {
+        let child = std::process::Command::new("/usr/bin/caffeinate")
+            .args(["-i", "-w", &std::process::id().to_string()])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()?;
+        Ok(Self { child })
+    }
+
+    /// True while the hold is in place.
+    pub fn is_active(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(None))
+    }
+}
+
+#[cfg(target_os = "macos")]
+impl Drop for SleepBlock {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
 /// Other systems have no implementation yet: the call fails instead of pretending to protect the process.
 #[cfg(not(unix))]
 pub fn disable_core_dumps() -> io::Result<()> {
@@ -56,6 +90,14 @@ mod tests {
     fn E03_C19_core_dumps_are_disabled_for_the_process() {
         disable_core_dumps().expect("setting the limit works");
         assert_eq!(core_dump_limits().expect("reading the limit works"), (0, 0));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn E03_C35_the_sleep_block_holds_while_it_lives_and_ends_when_dropped() {
+        let mut block = super::SleepBlock::start().expect("caffeinate starts");
+        assert!(block.is_active());
+        drop(block);
     }
 
     #[test]

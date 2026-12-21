@@ -42,6 +42,18 @@ pub enum VaultError {
     /// The audit log could not be written, so the secret was not used.
     #[error("the audit log cannot be written")]
     AuditUnavailable,
+    /// The idle time before the screen locks is outside 5 to 60 minutes.
+    #[error("the idle time must be from 5 to 60 minutes")]
+    IdleTimeOutOfRange,
+    /// The time before the vault locks is outside 2 to 24 hours.
+    #[error("the vault time must be from 2 to 24 hours")]
+    VaultTimeOutOfRange,
+    /// The screen is locked: this needs the user to authenticate first.
+    #[error("authentication is needed")]
+    AuthenticationNeeded,
+    /// The vault is locked: it has to be unlocked with the password or the recovery key.
+    #[error("the vault is locked")]
+    VaultLocked,
     /// The system gave no random numbers.
     #[error("no random numbers are available")]
     NoRandomness,
