@@ -27,6 +27,9 @@ pub enum VaultError {
     /// A name, scope or value is larger than the format allows.
     #[error("a value is too large")]
     TooLarge,
+    /// A typed recovery key is wrong in length, in a character or in its check. Nothing was decrypted.
+    #[error("the recovery key was typed wrongly")]
+    RecoveryKeyMistyped,
     /// The system gave no random numbers.
     #[error("no random numbers are available")]
     NoRandomness,

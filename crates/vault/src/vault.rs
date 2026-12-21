@@ -8,7 +8,7 @@
 //! ```
 //!
 //! The master key is random. Each key slot holds it sealed under one way of opening the vault; today
-//! only the password slot exists. Changing the password rewrites the header and nothing else.
+//! the password slot and the recovery slot exist. Changing the password or the recovery key rewrites the header and nothing else.
 
 use std::fs::{self, OpenOptions};
 use std::io::Write as _;
@@ -19,11 +19,14 @@ use zeroize::Zeroizing;
 use crate::codec::{Reader, Writer};
 use crate::crypto::{self, KdfParams, Key, NONCE_LEN, TAG_LEN};
 use crate::error::VaultError;
+use crate::recovery::RecoveryKey;
 
 const MAGIC: &[u8; 8] = b"ZTVAULT\0";
 const VERSION: u16 = 1;
 const ID_LEN: usize = 16;
 const SALT_LEN: usize = 16;
+const PASSWORD_SLOT: u8 = 1;
+const RECOVERY_SLOT: u8 = 2;
 const MAX_NAME: usize = 256;
 const MAX_SCOPE: usize = 1024;
 const MAX_VALUE: usize = 1024 * 1024;
@@ -111,15 +114,21 @@ struct PasswordSlot {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+struct RecoverySlot {
+    sealed_master: Vec<u8>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 struct Header {
     vault_id: [u8; ID_LEN],
     kdf: KdfParams,
     password_slot: PasswordSlot,
+    recovery_slot: Option<RecoverySlot>,
 }
 
 impl Header {
     /// The fields every slot is bound to, so that a slot cannot be moved to another vault or setting.
-    fn slot_context(&self, salt: &[u8]) -> Vec<u8> {
+    fn slot_context(&self, slot_type: u8, salt: &[u8]) -> Vec<u8> {
         let mut context = SLOT_CONTEXT.to_vec();
         context.extend_from_slice(MAGIC);
         context.extend_from_slice(&VERSION.to_be_bytes());
@@ -127,7 +136,7 @@ impl Header {
         context.extend_from_slice(&self.kdf.memory_kib.to_be_bytes());
         context.extend_from_slice(&self.kdf.passes.to_be_bytes());
         context.extend_from_slice(&self.kdf.lanes.to_be_bytes());
-        context.push(1); // slot type: password
+        context.push(slot_type);
         context.extend_from_slice(salt);
         context
     }
@@ -141,10 +150,14 @@ impl Header {
             .u32(self.kdf.memory_kib)
             .u32(self.kdf.passes)
             .u32(self.kdf.lanes)
-            .u16(1) // number of key slots
-            .u8(1) // slot type: password
+            .u16(if self.recovery_slot.is_some() { 2 } else { 1 }) // number of key slots
+            .u8(PASSWORD_SLOT)
             .fixed(&self.password_slot.salt);
         writer.blob(&self.password_slot.sealed_master)?;
+        if let Some(slot) = &self.recovery_slot {
+            writer.u8(RECOVERY_SLOT);
+            writer.blob(&slot.sealed_master)?;
+        }
         Ok(writer.finish())
     }
 }
@@ -177,11 +190,22 @@ fn parse(bytes: &[u8]) -> Result<Parsed, VaultError> {
         passes: reader.u32()?,
         lanes: reader.u32()?,
     };
-    if reader.u16()? != 1 || reader.u8()? != 1 {
+    let slots = reader.u16()?;
+    if !(1..=2).contains(&slots) || reader.u8()? != PASSWORD_SLOT {
         return Err(VaultError::Damaged);
     }
     let salt = reader.array()?;
     let sealed_master = reader.blob()?.to_vec();
+    let recovery_slot = if slots == 2 {
+        if reader.u8()? != RECOVERY_SLOT {
+            return Err(VaultError::Damaged);
+        }
+        Some(RecoverySlot {
+            sealed_master: reader.blob()?.to_vec(),
+        })
+    } else {
+        None
+    };
     let header_bytes = bytes[..reader.position()].to_vec();
     let header_tag = reader.array()?;
     let manifest = reader.blob()?.to_vec();
@@ -203,6 +227,7 @@ fn parse(bytes: &[u8]) -> Result<Parsed, VaultError> {
                 salt,
                 sealed_master,
             },
+            recovery_slot,
         },
         header_bytes,
         header_tag,
@@ -242,6 +267,7 @@ impl Vault {
                 salt: [0; SALT_LEN],
                 sealed_master: Vec::new(),
             },
+            recovery_slot: None,
         };
         header.password_slot = seal_password_slot(&header, &master, password)?;
         let mut vault = Self {
@@ -258,15 +284,37 @@ impl Vault {
 
     /// Opens a vault. Every byte of the file is checked here: the header, the list of records and each record.
     pub fn open(path: &Path, password: &[u8]) -> Result<Self, VaultError> {
+        Self::open_with(path, &Unlock::Password(password))
+    }
+
+    /// Opens the vault with the recovery key alone, for a forgotten password.
+    pub fn open_with_recovery_key(path: &Path, key: &RecoveryKey) -> Result<Self, VaultError> {
+        Self::open_with(path, &Unlock::Recovery(key))
+    }
+
+    fn open_with(path: &Path, unlock: &Unlock<'_>) -> Result<Self, VaultError> {
         let parsed = parse(&fs::read(path)?)?;
         if !parsed.header.kdf.is_sane() {
             return Err(VaultError::Damaged);
         }
-        let slot = &parsed.header.password_slot;
-        let wrapping = crypto::password_key(password, &slot.salt, parsed.header.kdf)?;
-        let context = parsed.header.slot_context(&slot.salt);
-        let master_bytes = crypto::open(&wrapping, &context, &slot.sealed_master)
-            .ok_or(VaultError::CannotUnlock)?;
+        let opened = match unlock {
+            Unlock::Password(password) => {
+                let slot = &parsed.header.password_slot;
+                let wrapping = crypto::password_key(password, &slot.salt, parsed.header.kdf)?;
+                let context = parsed.header.slot_context(PASSWORD_SLOT, &slot.salt);
+                crypto::open(&wrapping, &context, &slot.sealed_master)
+            }
+            Unlock::Recovery(key) => {
+                let slot = parsed
+                    .header
+                    .recovery_slot
+                    .as_ref()
+                    .ok_or(VaultError::CannotUnlock)?;
+                let context = parsed.header.slot_context(RECOVERY_SLOT, &[]);
+                crypto::open(&key.slot_key(), &context, &slot.sealed_master)
+            }
+        };
+        let master_bytes = opened.ok_or(VaultError::CannotUnlock)?;
         let master = key_from(&master_bytes)?;
         let tag_key = crypto::subkey(&master, HEADER_PURPOSE);
         if !crypto::tag_matches(&tag_key, &parsed.header_bytes, &parsed.header_tag) {
@@ -284,6 +332,28 @@ impl Vault {
     }
 
     /// Seals the master key under a new password. Only the header is rewritten: the records stay as they are.
+    /// Whether a recovery key has been set.
+    pub fn has_recovery_key(&self) -> bool {
+        self.header.recovery_slot.is_some()
+    }
+
+    /// Makes a new recovery key and puts it in the recovery slot, replacing the old one, which no longer
+    /// opens the vault. Only the header is rewritten. The returned key is shown once and kept nowhere.
+    pub fn renew_recovery_key(&mut self) -> Result<RecoveryKey, VaultError> {
+        let key = RecoveryKey::random()?;
+        let context = self.header.slot_context(RECOVERY_SLOT, &[]);
+        let sealed_master = crypto::seal(&key.slot_key(), &context, self.master.as_bytes())?;
+        let before = self
+            .header
+            .recovery_slot
+            .replace(RecoverySlot { sealed_master });
+        if let Err(error) = self.save() {
+            self.header.recovery_slot = before;
+            return Err(error);
+        }
+        Ok(key)
+    }
+
     pub fn change_password(&mut self, new_password: &[u8]) -> Result<(), VaultError> {
         self.header.password_slot = seal_password_slot(&self.header, &self.master, new_password)?;
         self.save()
@@ -468,6 +538,11 @@ fn text(bytes: &[u8]) -> Result<String, VaultError> {
     String::from_utf8(bytes.to_vec()).map_err(|_| VaultError::Damaged)
 }
 
+enum Unlock<'a> {
+    Password(&'a [u8]),
+    Recovery(&'a RecoveryKey),
+}
+
 fn key_from(bytes: &[u8]) -> Result<Key, VaultError> {
     Key::from_slice(bytes).ok_or(VaultError::Damaged)
 }
@@ -479,7 +554,11 @@ fn seal_password_slot(
 ) -> Result<PasswordSlot, VaultError> {
     let salt: [u8; SALT_LEN] = crypto::random()?;
     let wrapping = crypto::password_key(password, &salt, header.kdf)?;
-    let sealed_master = crypto::seal(&wrapping, &header.slot_context(&salt), master.as_bytes())?;
+    let sealed_master = crypto::seal(
+        &wrapping,
+        &header.slot_context(PASSWORD_SLOT, &salt),
+        master.as_bytes(),
+    )?;
     Ok(PasswordSlot {
         salt,
         sealed_master,
@@ -510,6 +589,7 @@ mod tests {
     };
     use crate::codec::Writer;
     use crate::crypto::{self, Key};
+    use crate::recovery::RecoveryKey;
 
     /// The cheapest settings Argon2id accepts, so that the tests stay fast.
     const CHEAP: KdfParams = KdfParams {
@@ -808,11 +888,141 @@ mod tests {
         assert!(
             crypto::open(
                 &wrapping,
-                &moved.slot_context(&moved.password_slot.salt),
+                &moved.slot_context(super::PASSWORD_SLOT, &moved.password_slot.salt),
                 &moved.password_slot.sealed_master
             )
             .is_none()
         );
+    }
+
+    fn flip_in_recovery_slot_of(folder: &Folder) -> Vec<u8> {
+        fs::read(folder.file()).unwrap()
+    }
+
+    #[test]
+    fn E03_C9_the_vault_opens_with_the_recovery_key_alone() {
+        let folder = Folder::new("c9");
+        let mut vault = vault_with_two(&folder);
+        assert!(!vault.has_recovery_key());
+        let key = vault.renew_recovery_key().unwrap();
+        assert!(vault.has_recovery_key());
+        drop(vault);
+        let opened = Vault::open_with_recovery_key(&folder.file(), &key).unwrap();
+        let entries = opened.entries().unwrap();
+        assert_eq!(entries.len(), 2);
+        assert_eq!(
+            opened.value(entries[1].id).unwrap().as_slice(),
+            b"value-two"
+        );
+        // the key as it was written down, typed back, opens it too
+        let typed = RecoveryKey::parse(&key.display().to_lowercase()).unwrap();
+        assert!(Vault::open_with_recovery_key(&folder.file(), &typed).is_ok());
+        // the password still opens it
+        assert!(Vault::open(&folder.file(), b"correct horse").is_ok());
+    }
+
+    #[test]
+    fn E03_C9_another_valid_key_or_a_vault_without_a_recovery_slot_stays_closed() {
+        let folder = Folder::new("c9-other");
+        let mut vault = vault_with_two(&folder);
+        let other = RecoveryKey::random().unwrap();
+        assert!(matches!(
+            Vault::open_with_recovery_key(&folder.file(), &other),
+            Err(VaultError::CannotUnlock)
+        ));
+        vault.renew_recovery_key().unwrap();
+        drop(vault);
+        assert!(matches!(
+            Vault::open_with_recovery_key(&folder.file(), &other),
+            Err(VaultError::CannotUnlock)
+        ));
+    }
+
+    #[test]
+    fn E03_C9_a_changed_byte_in_the_recovery_slot_is_detected() {
+        let folder = Folder::new("c9-flip");
+        let mut vault = vault_with_two(&folder);
+        let key = vault.renew_recovery_key().unwrap();
+        drop(vault);
+        let original = flip_in_recovery_slot_of(&folder);
+        for index in 0..original.len() {
+            let mut changed = original.clone();
+            changed[index] ^= 0x01;
+            fs::write(folder.file(), &changed).unwrap();
+            assert!(
+                Vault::open_with_recovery_key(&folder.file(), &key).is_err(),
+                "a change of byte {index} was not detected"
+            );
+        }
+    }
+
+    #[test]
+    fn E03_C11_after_renewal_the_old_recovery_key_no_longer_opens_the_vault() {
+        let folder = Folder::new("c11");
+        let mut vault = vault_with_two(&folder);
+        let old = vault.renew_recovery_key().unwrap();
+        let before = parse(&fs::read(folder.file()).unwrap()).unwrap();
+        let new = vault.renew_recovery_key().unwrap();
+        drop(vault);
+        assert!(matches!(
+            Vault::open_with_recovery_key(&folder.file(), &old),
+            Err(VaultError::CannotUnlock)
+        ));
+        let opened = Vault::open_with_recovery_key(&folder.file(), &new).unwrap();
+        assert_eq!(opened.entries().unwrap().len(), 2);
+        // only the header changed: records and list are the same, and so is the password slot
+        let after = parse(&fs::read(folder.file()).unwrap()).unwrap();
+        assert_eq!(before.records, after.records);
+        assert_eq!(before.manifest, after.manifest);
+        assert_eq!(before.header.password_slot, after.header.password_slot);
+        assert_ne!(before.header.recovery_slot, after.header.recovery_slot);
+        assert!(Vault::open(&folder.file(), b"correct horse").is_ok());
+    }
+
+    #[test]
+    fn E03_C8_the_password_change_leaves_the_recovery_slot_as_it_was() {
+        let folder = Folder::new("c8-recovery");
+        let mut vault = vault_with_two(&folder);
+        let key = vault.renew_recovery_key().unwrap();
+        let before = parse(&fs::read(folder.file()).unwrap()).unwrap();
+        vault.change_password(b"battery staple").unwrap();
+        drop(vault);
+        let after = parse(&fs::read(folder.file()).unwrap()).unwrap();
+        assert_eq!(before.header.recovery_slot, after.header.recovery_slot);
+        assert_ne!(before.header.password_slot, after.header.password_slot);
+        assert_eq!(before.records, after.records);
+        assert!(Vault::open_with_recovery_key(&folder.file(), &key).is_ok());
+    }
+
+    #[test]
+    fn E03_C12_the_recovery_key_is_in_no_error_message_and_not_in_the_file() {
+        let folder = Folder::new("c12");
+        let mut vault = vault_with_two(&folder);
+        let key = vault.renew_recovery_key().unwrap();
+        drop(vault);
+        let shown = key.display();
+        let plain: String = shown.chars().filter(|c| *c != '-').collect();
+        // a mistyped key: the error names neither the typed text nor the real key
+        let typed = format!("{}A", shown.as_str());
+        let error = RecoveryKey::parse(&typed).err().unwrap();
+        let other = RecoveryKey::random().unwrap();
+        let refused = Vault::open_with_recovery_key(&folder.file(), &other)
+            .err()
+            .unwrap();
+        for error in [&error, &refused] {
+            for text in [format!("{error}"), format!("{error:?}")] {
+                assert!(!text.contains(&plain[..8]) && !text.contains(&shown[..9]));
+                assert!(!text.contains(&typed[..9]));
+            }
+        }
+        // the file holds the key neither as text nor as raw bytes
+        let bytes = fs::read(folder.file()).unwrap();
+        assert!(
+            !bytes
+                .windows(8)
+                .any(|w| w == plain.as_bytes()[..8].as_ref())
+        );
+        assert!(!bytes.windows(32).any(|w| w == key.raw().as_slice()));
     }
 
     #[test]
