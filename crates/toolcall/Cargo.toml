@@ -8,3 +8,16 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+# A tool that only returns a fixed text, for the thin slice and for tests. A release build refuses it.
+test-tool = []
+
+[dependencies]
+types.workspace = true
+ports-trust.workspace = true
+ports-orchestrator.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+ports-trust = { workspace = true, features = ["fakes"] }
