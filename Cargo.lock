@@ -718,6 +718,11 @@ dependencies = [
 [[package]]
 name = "eventlog"
 version = "0.0.0"
+dependencies = [
+ "ports-data",
+ "serde_json",
+ "types",
+]
 
 [[package]]
 name = "fastrand"

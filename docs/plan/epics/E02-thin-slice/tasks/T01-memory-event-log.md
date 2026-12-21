@@ -2,9 +2,9 @@
 id: T01
 epic: E02
 title: Write the event log in memory
-status: created
-issue:
-branch:
+status: in_progress
+issue: 106
+branch: feature/106/memory-event-log
 pr:
 ---
 ## Goal
