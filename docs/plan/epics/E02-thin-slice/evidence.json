@@ -1,0 +1,388 @@
+{
+  "epic": "E02",
+  "tag": "epic-E02-rc",
+  "commit": "1ba9afb",
+  "date": "2026-12-21 05:49",
+  "criteria": {
+    "E02-C1": {
+      "kind": "automatic",
+      "subtask": "T01",
+      "text": "Events of a session get gapless, increasing sequence numbers.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "eventlog::memory_log.E02_C1_every_session_counts_on_its_own",
+        "eventlog::memory_log.E02_C1_ids_are_unique_across_sessions_and_time_comes_from_the_clock",
+        "eventlog::memory_log.E02_C1_sequence_numbers_start_at_one_and_have_no_gaps",
+        "eventlog::memory_log.E02_C1_parallel_writers_still_get_gapless_numbers"
+      ],
+      "test_file": [
+        "crates/eventlog/tests/memory_log.rs"
+      ]
+    },
+    "E02-C2": {
+      "kind": "automatic",
+      "subtask": "T01",
+      "text": "There is no operation that changes or removes an event.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "eventlog::memory_log.E02_C2_what_was_read_stays_as_written_after_later_appends"
+      ],
+      "test_file": [
+        "crates/eventlog/tests/memory_log.rs"
+      ]
+    },
+    "E02-C3": {
+      "kind": "automatic",
+      "subtask": "T01",
+      "text": "A reader that asks for events after number N gets exactly the later ones, in order.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "eventlog::memory_log.E02_C3_read_after_returns_exactly_the_later_events_in_order",
+        "eventlog::memory_log.E02_C3_read_after_the_last_event_or_of_an_unknown_session_is_empty",
+        "eventlog::memory_log.E02_C3_read_after_zero_returns_everything"
+      ],
+      "test_file": [
+        "crates/eventlog/tests/memory_log.rs"
+      ]
+    },
+    "E02-C4": {
+      "kind": "automatic",
+      "subtask": "T02",
+      "text": "A request to the configured local address and port succeeds.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "proxy::loopback.E02_C4_a_request_to_the_configured_address_succeeds",
+        "proxy::loopback.E02_C4_a_chunked_answer_is_put_together",
+        "proxy::loopback.E02_C4_an_answer_without_a_length_ends_when_the_server_closes"
+      ],
+      "test_file": [
+        "crates/proxy/tests/loopback.rs"
+      ]
+    },
+    "E02-C5": {
+      "kind": "automatic",
+      "subtask": "T02",
+      "text": "A request to any other address or port is refused before a connection is opened.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "proxy::loopback.E02_C5_another_address_is_refused_at_once",
+        "proxy::loopback.E02_C5_the_same_port_on_another_loopback_address_is_refused",
+        "proxy::loopback.E02_C5_a_header_or_path_with_a_line_break_is_not_sent",
+        "proxy::loopback.E02_C5_another_port_on_the_same_host_is_refused_without_a_connection"
+      ],
+      "test_file": [
+        "crates/proxy/tests/loopback.rs"
+      ]
+    },
+    "E02-C6": {
+      "kind": "automatic",
+      "subtask": "T02",
+      "text": "When the proxy is not running, a model call fails; there is no direct path.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "proxy::loopback.E02_C6_an_unreachable_target_fails_closed",
+        "proxy::loopback.E02_C6_an_answer_that_is_not_http_is_malformed",
+        "proxy::loopback.E02_C6_a_stopped_proxy_fails_and_opens_no_connection"
+      ],
+      "test_file": [
+        "crates/proxy/tests/loopback.rs"
+      ]
+    },
+    "E02-C7": {
+      "kind": "automatic",
+      "subtask": "T03",
+      "text": "A recorded stream is turned into text parts, tool call parts, usage and an end event.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "providers::openai_client.E02_C7_the_request_asks_for_a_stream_with_the_conversation",
+        "providers::openai_client.E02_C7_the_reply_has_the_text_the_tool_calls_and_the_token_counts",
+        "providers::openai_stream.E02_C7_a_multibyte_character_cut_between_two_reads_is_kept",
+        "providers::openai_stream.E02_C7_a_recorded_stream_becomes_text_parts_usage_and_an_end_event",
+        "providers::openai_stream.E02_C7_the_result_does_not_depend_on_how_the_bytes_arrive"
+      ],
+      "test_file": [
+        "crates/providers/tests/openai_stream.rs",
+        "crates/providers/tests/openai_client.rs"
+      ]
+    },
+    "E02-C8": {
+      "kind": "automatic",
+      "subtask": "T03",
+      "text": "A tool call that arrives in several parts is assembled into one call.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "providers::openai_stream.E02_C8_a_call_without_arguments_gets_an_empty_object",
+        "providers::openai_stream.E02_C8_a_tool_call_in_several_parts_becomes_one_call"
+      ],
+      "test_file": [
+        "crates/providers/tests/openai_stream.rs"
+      ]
+    },
+    "E02-C9": {
+      "kind": "automatic",
+      "subtask": "T03",
+      "text": "A malformed or cut stream produces an error event and no crash.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "providers::openai_client.E02_C9_a_cut_or_malformed_answer_is_an_error_not_a_partial_reply",
+        "providers::openai_client.E02_C9_a_failing_network_is_an_error",
+        "providers::openai_client.E02_C9_an_error_status_is_an_error_even_when_the_body_looks_fine",
+        "providers::openai_stream.E02_C9_a_line_that_is_not_json_gives_an_error_event_and_nothing_after_it",
+        "providers::openai_stream.E02_C9_a_tool_call_without_a_name_or_id_is_an_error",
+        "providers::openai_stream.E02_C9_a_stream_cut_before_the_end_marker_gives_an_error_event",
+        "providers::openai_stream.E02_C9_after_an_error_later_input_is_ignored",
+        "providers::openai_stream.E02_C9_bytes_that_are_not_text_and_errors_of_the_service_do_not_crash",
+        "providers::openai_stream.E02_C9_tool_call_arguments_that_are_not_json_are_an_error"
+      ],
+      "test_file": [
+        "crates/providers/tests/openai_stream.rs",
+        "crates/providers/tests/openai_client.rs"
+      ]
+    },
+    "E02-C10": {
+      "kind": "automatic",
+      "subtask": "T04",
+      "text": "A text answer leads from idle through building context and answering back to idle.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "session::actor.E02_C10_a_text_answer_goes_from_idle_through_context_and_answering_back_to_idle",
+        "session::actor.E02_C10_a_second_message_sees_the_whole_conversation"
+      ],
+      "test_file": [
+        "crates/session/tests/actor.rs"
+      ]
+    },
+    "E02-C11": {
+      "kind": "automatic",
+      "subtask": "T04",
+      "text": "A tool call leads through evaluating and running back to building context.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "session::actor.E02_C11_a_refused_tool_call_goes_back_to_the_model_as_a_result",
+        "session::actor.E02_C11_a_tool_call_goes_through_evaluating_and_running_back_to_building_context"
+      ],
+      "test_file": [
+        "crates/session/tests/actor.rs"
+      ]
+    },
+    "E02-C12": {
+      "kind": "automatic",
+      "subtask": "T04",
+      "text": "Stop ends a running answer, keeps the partial text and leaves the session paused.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "session::actor.E02_C12_stop_ends_a_running_answer_keeps_the_partial_text_and_pauses",
+        "session::actor.E02_C12_stop_while_idle_does_nothing_and_a_paused_session_can_go_on"
+      ],
+      "test_file": [
+        "crates/session/tests/actor.rs"
+      ]
+    },
+    "E02-C13": {
+      "kind": "automatic",
+      "subtask": "T04",
+      "text": "Every state change is an event.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "session::actor.E02_C13_the_table_allows_nothing_else",
+        "session::actor.E02_C13_a_log_that_cannot_be_written_stops_the_session_before_the_model_is_asked",
+        "session::actor.E02_C13_every_state_change_is_an_event_and_follows_the_allowed_table",
+        "session::actor.E02_C13_a_model_that_fails_pauses_the_session_with_the_reason"
+      ],
+      "test_file": [
+        "crates/session/tests/actor.rs"
+      ]
+    },
+    "E02-C14": {
+      "kind": "automatic",
+      "subtask": "T05",
+      "text": "A call with arguments that do not match the schema is refused and the tool does not run.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "toolcall::pipeline.E02_C14_arguments_that_do_not_match_the_schema_are_refused_and_the_tool_does_not_run",
+        "toolcall::pipeline.E02_C14_arguments_that_match_the_schema_reach_the_tool"
+      ],
+      "test_file": [
+        "crates/toolcall/tests/pipeline.rs"
+      ]
+    },
+    "E02-C15": {
+      "kind": "automatic",
+      "subtask": "T05",
+      "text": "A call without a matching allow rule is refused.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "app::core.E02_C15_without_a_tool_in_the_build_a_tool_call_of_the_model_is_refused",
+        "policy::allow_list.E02_C15_an_action_that_is_not_on_the_list_is_denied",
+        "policy::allow_list.E02_C15_an_action_on_the_list_is_allowed",
+        "policy::allow_list.E02_C15_an_empty_list_denies_everything_and_the_same_request_gets_the_same_decision",
+        "toolcall::pipeline.E02_C15_a_call_without_an_allow_rule_is_refused_and_the_tool_does_not_run",
+        "toolcall::pipeline.E02_C15_a_tool_nobody_registered_is_refused_without_asking_the_policy"
+      ],
+      "test_file": [
+        "crates/app/tests/core.rs",
+        "crates/toolcall/tests/pipeline.rs",
+        "crates/policy/tests/allow_list.rs"
+      ]
+    },
+    "E02-C16": {
+      "kind": "automatic",
+      "subtask": "T05",
+      "text": "The allowed test tool runs and its result reaches the model marked as data.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "session::actor.E02_C16_a_tool_result_reaches_the_model_marked_as_data_with_its_call",
+        "toolcall.test_tool::tests::E02_C16_the_allowed_test_tool_runs_and_returns_its_fixed_text",
+        "toolcall.test_tool::tests::E02_C16_the_test_tool_is_refused_like_any_other_when_the_policy_says_no"
+      ],
+      "test_file": [
+        "crates/toolcall/src/test_tool.rs",
+        "crates/session/tests/actor.rs"
+      ]
+    },
+    "E02-C17": {
+      "kind": "automatic",
+      "subtask": "T05",
+      "text": "The test tool is not part of a release build.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "toolcall::release.E02_C17_a_release_build_with_the_test_tool_fails_and_one_without_passes"
+      ],
+      "test_file": [
+        "crates/toolcall/tests/release.rs"
+      ]
+    },
+    "E02-C18": {
+      "kind": "automatic",
+      "subtask": "T06",
+      "text": "Streamed text updates only the last message, not the whole list.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "session::actor.E02_C18_every_part_of_an_answer_is_an_event_before_the_complete_text",
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C18 streamed text changes only the last message",
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C18 the complete answer replaces the streamed text and closes the message",
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C18 a stopped answer stays in the list as an unfinished message"
+      ],
+      "test_file": [
+        "crates/session/tests/actor.rs",
+        "ui/src/domain/conversation.test.ts"
+      ]
+    },
+    "E02-C19": {
+      "kind": "automatic",
+      "subtask": "T06",
+      "text": "A tool call card shows its state and, for a refusal, that it was refused.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C19 a tool call card goes from requested to done",
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C19 a refused tool call card says it was refused, whatever the reason",
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C19 a call that ran and did not finish is failed, not refused",
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C19 a result changes only the card of its own call"
+      ],
+      "test_file": [
+        "ui/src/domain/conversation.test.ts"
+      ]
+    },
+    "E02-C20": {
+      "kind": "automatic",
+      "subtask": "T06",
+      "text": "After the window reloads, the view continues from the last event number without missing or doubled events.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "app-tauri::shell.E02_C20_the_window_gets_the_events_after_a_number_with_their_type_and_content",
+        "app::core.E02_C20_events_after_a_number_give_only_the_later_events",
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C20 events that arrive twice are applied once",
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C20 after a reload the view continues from the last event number",
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C20 a missing event stops the run and asks for a new start instead of guessing",
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C20 events that arrive out of order are applied in order",
+        "src/domain/conversation.test.ts.the conversation the window shows > E02-C20 a damaged saved copy gives an empty conversation"
+      ],
+      "test_file": [
+        "crates/app/tests/core.rs",
+        "crates/app-tauri/tests/shell.rs",
+        "ui/src/domain/conversation.test.ts"
+      ]
+    },
+    "E02-C21": {
+      "kind": "manual",
+      "subtask": "T06",
+      "text": "With Ollama running, a question is answered in the window.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:51",
+      "note": "User answered yes in chat (2026-12-21)"
+    },
+    "E02-C22": {
+      "kind": "automatic",
+      "subtask": "T07",
+      "text": "One end-to-end test runs message, model (recorded), tool call, decision, event log and event stream.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "app::core.E02_C22_when_the_decision_is_deny_the_tool_does_not_run_and_the_model_is_told",
+        "app::core.E02_C22_a_message_runs_through_model_tool_decision_log_and_stream"
+      ],
+      "test_file": [
+        "crates/app/tests/core.rs"
+      ]
+    },
+    "E02-C23": {
+      "kind": "automatic",
+      "subtask": "T07",
+      "text": "Contract tests exist for the event log, proxy, provider, policy and tool ports and pass for both the fake and the real side.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:49",
+      "tests": [
+        "eventlog::contract.E02_C23_the_fake_event_log_keeps_the_contract",
+        "eventlog::contract.E02_C23_the_memory_event_log_keeps_the_contract",
+        "policy::contract.E02_C23_the_allow_list_keeps_the_contract",
+        "policy::contract.E02_C23_the_fake_policy_keeps_the_contract",
+        "providers::contract.E02_C23_the_fake_model_keeps_the_contract",
+        "providers::contract.E02_C23_the_openai_adapter_keeps_the_contract",
+        "proxy::contract.E02_C23_the_proxy_keeps_the_contract",
+        "proxy::contract.E02_C23_the_fake_network_keeps_the_contract",
+        "toolcall::contract.E02_C23_the_error_codes_are_fixed",
+        "toolcall::contract.E02_C23_the_fake_executor_keeps_the_contract",
+        "toolcall::contract.E02_C23_the_pipeline_keeps_the_contract"
+      ],
+      "test_file": [
+        "crates/proxy/tests/contract.rs",
+        "crates/providers/tests/contract.rs",
+        "crates/ports-data/src/contract.rs",
+        "crates/ports-orchestrator/src/contract.rs",
+        "crates/ports-model/src/contract.rs",
+        "crates/toolcall/tests/contract.rs",
+        "crates/eventlog/tests/contract.rs",
+        "crates/ports-trust/src/contract.rs",
+        "crates/policy/tests/contract.rs"
+      ]
+    },
+    "E02-C24": {
+      "kind": "manual",
+      "subtask": "T07",
+      "text": "You accepted the decision record that lists the frozen interfaces and the changes the slice caused.",
+      "result": "GREEN",
+      "date": "2026-12-21 05:51",
+      "note": "User accepted ADR 0004 in chat (2026-12-21)"
+    }
+  }
+}

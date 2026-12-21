@@ -1,6 +1,6 @@
 # 0004: Interfaces frozen after the thin slice
 
-- Status: proposed (accepted when the user approves it, E02-C24)
+- Status: accepted (2026-12-21, E02-C24)
 - Date: 2026-12-21
 - Related issue: #118
 
