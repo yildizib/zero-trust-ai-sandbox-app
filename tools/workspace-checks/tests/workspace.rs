@@ -102,13 +102,14 @@ fn E03_C2_the_chosen_cryptography_libraries_are_pure_rust_with_allowed_licenses(
 }
 
 /// Ports crates of the groups that have a port so far. The ports of the other groups come with
-/// their first trait (native windows in E03-T07, key protector in E03-T08, projects in E04-T06, tool pipeline in E02-T05).
+/// their first trait (native windows in E03-T07, projects in E04-T06, tool pipeline in E02-T05).
 const PORTS: &[&str] = &[
     "ports-trust",
     "ports-data",
     "ports-model",
     "ports-orchestrator",
     "ports-native",
+    "ports-vault",
 ];
 
 #[test]

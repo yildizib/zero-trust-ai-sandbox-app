@@ -21,6 +21,7 @@ use crate::codec::{Reader, Writer};
 use crate::crypto::{self, KdfParams, Key, NONCE_LEN, SecretBytes, TAG_LEN};
 use crate::error::VaultError;
 use crate::recovery::RecoveryKey;
+use ports_vault::{KeyProtector, ProtectedKey};
 
 const MAGIC: &[u8; 8] = b"ZTVAULT\0";
 const VERSION: u16 = 1;
@@ -28,6 +29,7 @@ const ID_LEN: usize = 16;
 const SALT_LEN: usize = 16;
 const PASSWORD_SLOT: u8 = 1;
 const RECOVERY_SLOT: u8 = 2;
+const PROTECTOR_SLOT: u8 = 3;
 const MAX_NAME: usize = 256;
 const MAX_SCOPE: usize = 1024;
 const MAX_VALUE: usize = 1024 * 1024;
@@ -125,12 +127,22 @@ struct RecoverySlot {
     sealed_master: Vec<u8>,
 }
 
+/// The slot of a key protector: the master key sealed under a random slot key, and that slot key wrapped by the
+/// hardware.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct ProtectorSlot {
+    protector: String,
+    wrapped_key: Vec<u8>,
+    sealed_master: Vec<u8>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Header {
     vault_id: [u8; ID_LEN],
     kdf: KdfParams,
     password_slot: PasswordSlot,
     recovery_slot: Option<RecoverySlot>,
+    protector_slot: Option<ProtectorSlot>,
 }
 
 impl Header {
@@ -157,12 +169,21 @@ impl Header {
             .u32(self.kdf.memory_kib)
             .u32(self.kdf.passes)
             .u32(self.kdf.lanes)
-            .u16(if self.recovery_slot.is_some() { 2 } else { 1 }) // number of key slots
+            .u16(
+                1 + u16::from(self.recovery_slot.is_some())
+                    + u16::from(self.protector_slot.is_some()),
+            ) // number of key slots
             .u8(PASSWORD_SLOT)
             .fixed(&self.password_slot.salt);
         writer.blob(&self.password_slot.sealed_master)?;
         if let Some(slot) = &self.recovery_slot {
             writer.u8(RECOVERY_SLOT);
+            writer.blob(&slot.sealed_master)?;
+        }
+        if let Some(slot) = &self.protector_slot {
+            writer.u8(PROTECTOR_SLOT);
+            writer.blob(slot.protector.as_bytes())?;
+            writer.blob(&slot.wrapped_key)?;
             writer.blob(&slot.sealed_master)?;
         }
         Ok(writer.finish())
@@ -198,21 +219,39 @@ fn parse(bytes: &[u8]) -> Result<Parsed, VaultError> {
         lanes: reader.u32()?,
     };
     let slots = reader.u16()?;
-    if !(1..=2).contains(&slots) || reader.u8()? != PASSWORD_SLOT {
+    if !(1..=3).contains(&slots) || reader.u8()? != PASSWORD_SLOT {
         return Err(VaultError::Damaged);
     }
     let salt = reader.array()?;
     let sealed_master = reader.blob()?.to_vec();
-    let recovery_slot = if slots == 2 {
-        if reader.u8()? != RECOVERY_SLOT {
+    // the other slots follow in the order of their types, each at most once
+    let mut recovery_slot = None;
+    let mut protector_slot = None;
+    let mut last_type = PASSWORD_SLOT;
+    for _ in 1..slots {
+        let slot_type = reader.u8()?;
+        if slot_type <= last_type {
             return Err(VaultError::Damaged);
         }
-        Some(RecoverySlot {
-            sealed_master: reader.blob()?.to_vec(),
-        })
-    } else {
-        None
-    };
+        last_type = slot_type;
+        match slot_type {
+            RECOVERY_SLOT => {
+                recovery_slot = Some(RecoverySlot {
+                    sealed_master: reader.blob()?.to_vec(),
+                });
+            }
+            PROTECTOR_SLOT => {
+                let protector =
+                    String::from_utf8(reader.blob()?.to_vec()).map_err(|_| VaultError::Damaged)?;
+                protector_slot = Some(ProtectorSlot {
+                    protector,
+                    wrapped_key: reader.blob()?.to_vec(),
+                    sealed_master: reader.blob()?.to_vec(),
+                });
+            }
+            _ => return Err(VaultError::Damaged),
+        }
+    }
     let header_bytes = bytes[..reader.position()].to_vec();
     let header_tag = reader.array()?;
     let manifest = reader.blob()?.to_vec();
@@ -235,6 +274,7 @@ fn parse(bytes: &[u8]) -> Result<Parsed, VaultError> {
                 sealed_master,
             },
             recovery_slot,
+            protector_slot,
         },
         header_bytes,
         header_tag,
@@ -254,6 +294,34 @@ impl std::fmt::Debug for Vault {
 }
 
 /// An open vault. The master key stays in memory until the value is dropped.
+#[cfg(test)]
+pub(crate) struct SlotsForTest {
+    pub(crate) password: Vec<u8>,
+    pub(crate) recovery: Option<Vec<u8>>,
+    pub(crate) protector: bool,
+}
+
+/// Whether hardware protects the vault.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HardwareProtection {
+    /// No hardware key slot exists. Only the strength of the password protects a stolen data folder.
+    None,
+    /// A slot of this protector exists.
+    Protected(String),
+}
+
+impl HardwareProtection {
+    /// A line for the user. It claims protection only when a slot of a protector exists.
+    pub fn describe(&self) -> String {
+        match self {
+            Self::None => {
+                "Not protected by hardware: the password alone protects the vault.".to_owned()
+            }
+            Self::Protected(name) => format!("Protected by the hardware key {name}."),
+        }
+    }
+}
+
 /// A vault that is closed. It holds no key and no record, only the place of its file.
 pub struct LockedVault {
     path: PathBuf,
@@ -309,6 +377,7 @@ impl Vault {
                 sealed_master: Vec::new(),
             },
             recovery_slot: None,
+            protector_slot: None,
         };
         header.password_slot = seal_password_slot(&header, &master, password)?;
         let mut vault = Self {
@@ -339,6 +408,73 @@ impl Vault {
         Self::open_with(path, &Unlock::Recovery(key))
     }
 
+    #[cfg(test)]
+    pub(crate) fn slots_for_test(&self) -> SlotsForTest {
+        SlotsForTest {
+            password: [
+                self.header.password_slot.salt.as_slice(),
+                &self.header.password_slot.sealed_master,
+            ]
+            .concat(),
+            recovery: self
+                .header
+                .recovery_slot
+                .as_ref()
+                .map(|slot| slot.sealed_master.clone()),
+            protector: self.header.protector_slot.is_some(),
+        }
+    }
+
+    /// Opens the vault with a key protector alone: the hardware, and the person at it.
+    pub fn open_with_protector(
+        path: &Path,
+        protector: &dyn KeyProtector,
+    ) -> Result<Self, VaultError> {
+        Self::open_with(path, &Unlock::Protector(protector))
+    }
+
+    /// What protects this vault beyond the password and the recovery key. It says `None` unless a protector
+    /// slot is really there.
+    pub fn hardware_protection(&self) -> HardwareProtection {
+        match &self.header.protector_slot {
+            Some(slot) => HardwareProtection::Protected(slot.protector.clone()),
+            None => HardwareProtection::None,
+        }
+    }
+
+    /// Adds the protector as the third key slot, replacing an earlier one. The password slot and the recovery
+    /// slot are not touched.
+    pub fn add_protector(&mut self, protector: &dyn KeyProtector) -> Result<(), VaultError> {
+        let slot_key = Key::random()?;
+        let wrapped_key = protector
+            .wrap(&ProtectedKey::new(*slot_key.as_bytes()))
+            .map_err(|_| VaultError::ProtectorRefused)?;
+        let context = self
+            .header
+            .slot_context(PROTECTOR_SLOT, protector.id().as_bytes());
+        let sealed_master = crypto::seal(&slot_key, &context, self.master.as_bytes())?;
+        let before = self.header.protector_slot.replace(ProtectorSlot {
+            protector: protector.id().to_owned(),
+            wrapped_key,
+            sealed_master,
+        });
+        if let Err(error) = self.save() {
+            self.header.protector_slot = before;
+            return Err(error);
+        }
+        Ok(())
+    }
+
+    /// Takes the protector slot away. The password slot and the recovery slot are not touched.
+    pub fn remove_protector(&mut self) -> Result<(), VaultError> {
+        let before = self.header.protector_slot.take();
+        if let Err(error) = self.save() {
+            self.header.protector_slot = before;
+            return Err(error);
+        }
+        Ok(())
+    }
+
     fn open_with(path: &Path, unlock: &Unlock<'_>) -> Result<Self, VaultError> {
         let parsed = parse(&fs::read(path)?)?;
         if !parsed.header.kdf.is_sane() {
@@ -359,6 +495,22 @@ impl Vault {
                     .ok_or(VaultError::CannotUnlock)?;
                 let context = parsed.header.slot_context(RECOVERY_SLOT, &[]);
                 crypto::open(&key.slot_key(), &context, &slot.sealed_master)
+            }
+            Unlock::Protector(protector) => {
+                let slot = parsed
+                    .header
+                    .protector_slot
+                    .as_ref()
+                    .filter(|slot| slot.protector == protector.id())
+                    .ok_or(VaultError::CannotUnlock)?;
+                let slot_key = protector
+                    .unwrap(&slot.wrapped_key)
+                    .map_err(|_| VaultError::ProtectorRefused)?;
+                let slot_key = key_from(slot_key.as_bytes())?;
+                let context = parsed
+                    .header
+                    .slot_context(PROTECTOR_SLOT, slot.protector.as_bytes());
+                crypto::open(&slot_key, &context, &slot.sealed_master)
             }
         };
         let master_bytes = opened.ok_or(VaultError::CannotUnlock)?;
@@ -603,6 +755,7 @@ fn text(bytes: &[u8]) -> Result<String, VaultError> {
 enum Unlock<'a> {
     Password(&'a [u8]),
     Recovery(&'a RecoveryKey),
+    Protector(&'a dyn KeyProtector),
 }
 
 fn key_from(bytes: &[u8]) -> Result<Key, VaultError> {

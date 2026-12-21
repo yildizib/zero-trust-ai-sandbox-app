@@ -2,10 +2,10 @@
 id: T08
 epic: E03
 title: Add the key protector interface
-status: created
-issue:
-branch:
-pr:
+status: completed
+issue: 136
+branch: feature/136/key-protector
+pr: 137
 ---
 ## Goal
 Hardware protection can be added later without touching the vault.

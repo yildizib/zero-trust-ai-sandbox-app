@@ -31,6 +31,7 @@ types = { path = "crates/types" }
 workspace-checks = { path = "tools/workspace-checks" }
 ports-native = { path = "crates/ports-native" }
 ports-trust = { path = "crates/ports-trust" }
+ports-vault = { path = "crates/ports-vault" }
 ports-data = { path = "crates/ports-data" }
 ports-model = { path = "crates/ports-model" }
 ports-orchestrator = { path = "crates/ports-orchestrator" }
