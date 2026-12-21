@@ -45,6 +45,16 @@ impl Core {
 
     /// Like `start`, with another way to the network. Tests use it to need no connection.
     pub fn start_with(config: &CoreConfig, network: Arc<dyn Network>) -> Self {
+        Self::start_with_tools(config, network, Arc::new(tool_pipeline()))
+    }
+
+    /// Like `start_with`, with another tool pipeline. Tests use it to run a tool that the build
+    /// does not carry.
+    pub fn start_with_tools(
+        config: &CoreConfig,
+        network: Arc<dyn Network>,
+        tools: Arc<dyn ToolExecutor>,
+    ) -> Self {
         let log: Arc<dyn EventLog> = Arc::new(MemoryEventLog::new(now));
         let model = Arc::new(OpenAiCompatible::new(network, config.model_address));
         let session = SessionHandle::start(
@@ -54,7 +64,7 @@ impl Core {
             },
             Arc::clone(&log),
             model,
-            Arc::new(tool_pipeline()),
+            tools,
         );
         Self { log, session }
     }

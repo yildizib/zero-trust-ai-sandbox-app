@@ -14,4 +14,5 @@ types.workspace = true
 ports-data.workspace = true
 
 [dev-dependencies]
+ports-data = { workspace = true, features = ["fakes"] }
 serde_json.workspace = true

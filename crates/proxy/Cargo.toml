@@ -11,3 +11,6 @@ workspace = true
 
 [dependencies]
 ports-model.workspace = true
+
+[dev-dependencies]
+ports-model = { workspace = true, features = ["fakes"] }
