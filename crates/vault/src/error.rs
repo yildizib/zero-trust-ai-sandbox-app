@@ -42,6 +42,9 @@ pub enum VaultError {
     /// The audit log could not be written, so the secret was not used.
     #[error("the audit log cannot be written")]
     AuditUnavailable,
+    /// The key protector did not give the key: the hardware is absent, or the person did not prove who they are.
+    #[error("the key protector refused")]
+    ProtectorRefused,
     /// The user closed the window without answering.
     #[error("the window was cancelled")]
     Cancelled,
