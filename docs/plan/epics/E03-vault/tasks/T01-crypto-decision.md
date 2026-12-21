@@ -2,10 +2,10 @@
 id: T01
 epic: E03
 title: Choose the cryptography libraries
-status: created
-issue:
-branch:
-pr:
+status: completed
+issue: 122
+branch: feature/122/crypto-decision
+pr: 123
 ---
 ## Goal
 Proven libraries are chosen on evidence and recorded.

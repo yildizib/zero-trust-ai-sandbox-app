@@ -45,6 +45,62 @@ fn E01_C8_the_real_workspace_passes_all_four_checks() {
     assert!(problems.is_empty(), "{problems:#?}");
 }
 
+/// The libraries chosen in ADR 0005 for the vault.
+const CRYPTO: &[&str] = &[
+    "chacha20poly1305",
+    "argon2",
+    "hkdf",
+    "hmac",
+    "sha2",
+    "ed25519-dalek",
+];
+
+#[test]
+fn E03_C2_the_chosen_cryptography_libraries_are_pure_rust_with_allowed_licenses() {
+    let graph = Graph::load(&workspace_root(), true).expect("load the package graph");
+    let vault = graph
+        .packages
+        .iter()
+        .find(|(_, package)| package.member && package.name == "vault")
+        .map(|(id, _)| id.clone())
+        .expect("the vault crate");
+    let mut seen = std::collections::BTreeSet::new();
+    let mut open = vec![vault];
+    while let Some(id) = open.pop() {
+        if seen.insert(id.clone()) {
+            open.extend(graph.dependencies.get(&id).cloned().unwrap_or_default());
+        }
+    }
+    let names: Vec<&str> = seen
+        .iter()
+        .filter_map(|id| graph.packages.get(id))
+        .map(|package| package.name.as_str())
+        .collect();
+    for library in CRYPTO {
+        assert!(names.contains(library), "{library} is not used by vault");
+    }
+    // pure Rust: nothing that compiles C or links a system library
+    let native: Vec<&&str> = names
+        .iter()
+        .filter(|name| {
+            matches!(**name, "cc" | "cmake" | "bindgen" | "pkg-config") || name.ends_with("-sys")
+        })
+        .collect();
+    assert!(
+        native.is_empty(),
+        "native code in the vault tree: {native:?}"
+    );
+    let problems: Vec<String> = workspace_checks::licenses(&graph)
+        .into_iter()
+        .filter(|problem| {
+            names
+                .iter()
+                .any(|name| problem.starts_with(&format!("{name}:")))
+        })
+        .collect();
+    assert!(problems.is_empty(), "{problems:#?}");
+}
+
 /// Ports crates of the groups that have a port so far. The ports of the other groups come with
 /// their first trait (key protector in E03-T08, projects in E04-T06, tool pipeline in E02-T05).
 const PORTS: &[&str] = &[
@@ -129,7 +185,7 @@ fn E01_C33_a_locked_build_fails_when_the_lock_file_does_not_match_the_manifests(
     );
     std::fs::write(
         &manifest,
-        format!("{original}\n[dependencies]\nserde.workspace = true\n"),
+        format!("{original}\n[dependencies.serde]\nworkspace = true\n"),
     )
     .unwrap();
 
