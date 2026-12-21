@@ -10,6 +10,8 @@ mod network;
 mod stream;
 
 #[cfg(feature = "fakes")]
+pub mod contract;
+#[cfg(feature = "fakes")]
 pub mod fakes;
 
 pub use client::{Flow, Message, ModelClient, ModelError, ModelReply, ModelRequest, Role};

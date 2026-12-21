@@ -8,6 +8,8 @@ compile_error!("the `fakes` feature is for tests only: a release build must not 
 mod eventlog;
 
 #[cfg(feature = "fakes")]
+pub mod contract;
+#[cfg(feature = "fakes")]
 pub mod fakes;
 
 pub use eventlog::{EventLog, EventLogError, NewEvent};

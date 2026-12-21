@@ -2,10 +2,10 @@
 id: T07
 epic: E02
 title: Review and freeze the interfaces
-status: created
-issue:
-branch:
-pr:
+status: completed
+issue: 118
+branch: feature/118/freeze-interfaces
+pr: 119
 ---
 ## Goal
 The interfaces that held in the slice become the contract for the next epics.

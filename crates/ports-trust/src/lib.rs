@@ -11,6 +11,8 @@ mod policy;
 mod secrets;
 
 #[cfg(feature = "fakes")]
+pub mod contract;
+#[cfg(feature = "fakes")]
 pub mod fakes;
 
 pub use approval::{ApprovalAnswer, ApprovalChannel, ApprovalRequest};

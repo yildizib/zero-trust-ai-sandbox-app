@@ -4,7 +4,7 @@ use std::sync::Mutex;
 
 use crate::{
     Flow, HttpRequest, HttpResponse, ModelClient, ModelError, ModelReply, ModelRequest, Network,
-    NetworkError, StreamEvent,
+    NetworkError, StreamEvent, ToolCall,
 };
 
 /// Gives every request the same answer and remembers the requests.
@@ -26,6 +26,15 @@ impl FakeModelClient {
             answer: Ok(reply),
             requests: Mutex::new(Vec::new()),
         }
+    }
+
+    /// A model that always answers "text" and asks for "call".
+    pub fn replying_with_call(text: &str, call: ToolCall) -> Self {
+        let mut model = Self::replying(text);
+        if let Ok(reply) = &mut model.answer {
+            reply.tool_calls.push(call);
+        }
+        model
     }
 
     /// A model that always fails with `error`.

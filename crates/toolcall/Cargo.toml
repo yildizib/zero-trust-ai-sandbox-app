@@ -20,4 +20,5 @@ ports-orchestrator.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
+ports-orchestrator = { workspace = true, features = ["fakes"] }
 ports-trust = { workspace = true, features = ["fakes"] }
