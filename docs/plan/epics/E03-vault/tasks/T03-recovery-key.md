@@ -2,10 +2,10 @@
 id: T03
 epic: E03
 title: Add the recovery key
-status: created
-issue:
-branch:
-pr:
+status: completed
+issue: 126
+branch: feature/126/recovery-key
+pr: 127
 ---
 ## Goal
 A forgotten password does not mean lost data.

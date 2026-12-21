@@ -3,8 +3,10 @@
 mod codec;
 mod crypto;
 mod error;
+mod recovery;
 mod vault;
 
 pub use crypto::KdfParams;
 pub use error::VaultError;
+pub use recovery::RecoveryKey;
 pub use vault::{Entry, SecretId, SecretKind, Vault};
