@@ -8,3 +8,24 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+# Gives the model the tool that returns a fixed text (thin slice). A release build refuses it.
+test-tool = ["toolcall/test-tool"]
+
+[dependencies]
+types.workspace = true
+ports-data.workspace = true
+ports-model.workspace = true
+ports-orchestrator.workspace = true
+ports-trust.workspace = true
+eventlog.workspace = true
+proxy.workspace = true
+providers.workspace = true
+session.workspace = true
+toolcall.workspace = true
+policy.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+ports-model.workspace = true

@@ -39,6 +39,14 @@ pub struct AssistantText {
 }
 payload!(AssistantText, "conversation.assistant_text");
 
+/// A part of the answer that came in. The window shows the parts as they arrive; the final
+/// `AssistantText` of the answer replaces them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AssistantDelta {
+    pub text: String,
+}
+payload!(AssistantDelta, "conversation.assistant_delta");
+
 /// The model asked for a tool.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ToolCallRequested {

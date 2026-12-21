@@ -2,9 +2,9 @@
 id: T06
 epic: E02
 title: Show the conversation
-status: created
-issue:
-branch:
+status: in_progress
+issue: 116
+branch: feature/116/chat-view
 pr:
 ---
 ## Goal

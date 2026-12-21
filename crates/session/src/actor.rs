@@ -12,7 +12,7 @@ use serde_json::Value;
 use types::{EventPayload, SessionId, TypeName};
 
 use crate::events::{
-    AssistantText, StateChanged, ToolCallRequested, ToolResultRecorded, UserMessage,
+    AssistantDelta, AssistantText, StateChanged, ToolCallRequested, ToolResultRecorded, UserMessage,
 };
 use crate::{PauseReason, State};
 
@@ -263,7 +263,7 @@ impl Actor {
                 if let Some(run) = self.run.as_mut() {
                     run.text.push_str(&part);
                 }
-                Ok(())
+                self.record(&AssistantDelta { text: part })
             }
             StreamEvent::ToolCall(call) => {
                 if let Some(run) = self.run.as_mut() {
