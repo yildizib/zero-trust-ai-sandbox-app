@@ -76,3 +76,37 @@ pub fn run() {
         .run(context::<tauri::Wry>())
         .expect("run the desktop shell");
 }
+
+#[cfg(test)]
+#[allow(non_snake_case)] // criterion IDs in test names
+mod tests {
+    /// E03-C25: a secret is typed in a native window, so no command of the webview takes or gives one.
+    #[test]
+    fn E03_C25_no_webview_command_carries_a_secret_value() {
+        let code = include_str!("lib.rs");
+        let production = code.split("\n#[cfg(test)]").next().unwrap_or(code);
+        let mut commands = 0;
+        let mut lines = production.lines();
+        while let Some(line) = lines.next() {
+            if line.trim() != "#[tauri::command]" {
+                continue;
+            }
+            commands += 1;
+            let mut signature = String::new();
+            for next in lines.by_ref() {
+                signature.push_str(next);
+                if next.contains('{') {
+                    break;
+                }
+            }
+            let lower = signature.to_lowercase();
+            for word in ["secret", "password", "passphrase", "recovery"] {
+                assert!(
+                    !lower.contains(word),
+                    "a command mentions {word}: {signature}"
+                );
+            }
+        }
+        assert!(commands > 0, "the scan found no command");
+    }
+}

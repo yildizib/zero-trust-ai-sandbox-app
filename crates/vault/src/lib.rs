@@ -1,6 +1,7 @@
 //! Secrets, key layers and operations that use a secret without handing it out.
 
 mod codec;
+mod confirm;
 mod crypto;
 mod error;
 mod guard;
@@ -9,10 +10,13 @@ mod hygiene;
 mod recovery;
 mod usage;
 mod vault;
+mod window;
 
+pub use confirm::Confirmations;
 pub use crypto::KdfParams;
 pub use error::VaultError;
 pub use guard::{Guard, LockEvent, LockSettings, Phase, Power, Sessions};
 pub use recovery::RecoveryKey;
 pub use usage::{Operation, Output, UseRequest};
 pub use vault::{Entry, LockedVault, SecretId, SecretKind, Vault};
+pub use window::{NewSecret, Stored, Warning};

@@ -12,6 +12,7 @@ workspace = true
 [dependencies]
 thiserror.workspace = true
 types.workspace = true
+ports-native.workspace = true
 ports-trust.workspace = true
 argon2 = { workspace = true, features = ["alloc", "zeroize"] }
 chacha20poly1305 = { workspace = true, features = ["alloc", "zeroize"] }
@@ -23,5 +24,6 @@ sha2 = { workspace = true }
 zeroize = { workspace = true }
 
 [dev-dependencies]
+ports-native = { workspace = true, features = ["fakes"] }
 ports-trust = { workspace = true, features = ["fakes"] }
 hex-literal = { workspace = true }

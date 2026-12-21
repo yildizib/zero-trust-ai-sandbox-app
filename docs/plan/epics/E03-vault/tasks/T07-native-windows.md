@@ -2,10 +2,10 @@
 id: T07
 epic: E03
 title: Add native unlock, secret entry and confirmation windows
-status: created
-issue:
-branch:
-pr:
+status: completed
+issue: 134
+branch: feature/134/native-windows
+pr: 135
 ---
 ## Goal
 Passwords, keys and sensitive confirmations are handled outside the webview.

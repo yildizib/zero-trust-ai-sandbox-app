@@ -2258,6 +2258,8 @@ name = "platform-macos"
 version = "0.0.0"
 dependencies = [
  "libc",
+ "ports-native",
+ "zeroize",
 ]
 
 [[package]]
@@ -2318,6 +2320,14 @@ name = "ports-model"
 version = "0.0.0"
 dependencies = [
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "ports-native"
+version = "0.0.0"
+dependencies = [
+ "thiserror 2.0.21",
+ "zeroize",
 ]
 
 [[package]]
@@ -3602,6 +3612,7 @@ dependencies = [
  "hex-literal",
  "hkdf",
  "hmac",
+ "ports-native",
  "ports-trust",
  "sha2",
  "thiserror 2.0.21",

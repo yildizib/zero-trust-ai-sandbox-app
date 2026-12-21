@@ -2,6 +2,11 @@
 
 use std::io;
 
+#[cfg(target_os = "macos")]
+mod dialogs;
+#[cfg(target_os = "macos")]
+pub use dialogs::MacWindows;
+
 #[cfg(unix)]
 /// Turns core dumps off for this process, for good: both the current and the maximum limit become 0, so
 /// the process cannot raise it again. A crash then leaves no file that could hold a secret.
