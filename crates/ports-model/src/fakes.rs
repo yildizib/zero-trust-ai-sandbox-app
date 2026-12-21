@@ -3,8 +3,8 @@
 use std::sync::Mutex;
 
 use crate::{
-    HttpRequest, HttpResponse, ModelClient, ModelError, ModelReply, ModelRequest, Network,
-    NetworkError,
+    Flow, HttpRequest, HttpResponse, ModelClient, ModelError, ModelReply, ModelRequest, Network,
+    NetworkError, StreamEvent,
 };
 
 /// Gives every request the same answer and remembers the requests.
@@ -53,6 +53,29 @@ impl ModelClient for FakeModelClient {
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .push(request.clone());
         self.answer.clone()
+    }
+
+    fn stream(
+        &self,
+        request: &ModelRequest,
+        sink: &mut dyn FnMut(StreamEvent) -> Flow,
+    ) -> Result<(), ModelError> {
+        let reply = self.complete(request)?;
+        let events = std::iter::once(StreamEvent::Text(reply.text))
+            .chain(reply.tool_calls.into_iter().map(StreamEvent::ToolCall))
+            .chain([
+                StreamEvent::Usage {
+                    tokens_in: reply.tokens_in,
+                    tokens_out: reply.tokens_out,
+                },
+                StreamEvent::End,
+            ]);
+        for event in events {
+            if sink(event) == Flow::Stop {
+                break;
+            }
+        }
+        Ok(())
     }
 }
 

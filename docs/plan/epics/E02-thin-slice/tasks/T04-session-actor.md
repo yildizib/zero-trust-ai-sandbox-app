@@ -2,10 +2,10 @@
 id: T04
 epic: E02
 title: Write the session actor
-status: created
-issue:
-branch:
-pr:
+status: completed
+issue: 112
+branch: feature/112/session-actor
+pr: 113
 ---
 ## Goal
 A session runs in its own task and moves only through defined states.
