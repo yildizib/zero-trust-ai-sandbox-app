@@ -2,7 +2,10 @@
 
 use std::sync::Mutex;
 
-use crate::{ModelClient, ModelError, ModelReply, ModelRequest};
+use crate::{
+    HttpRequest, HttpResponse, ModelClient, ModelError, ModelReply, ModelRequest, Network,
+    NetworkError,
+};
 
 /// Gives every request the same answer and remembers the requests.
 pub struct FakeModelClient {
@@ -44,6 +47,53 @@ impl FakeModelClient {
 
 impl ModelClient for FakeModelClient {
     fn complete(&self, request: &ModelRequest) -> Result<ModelReply, ModelError> {
+        self.requests
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .push(request.clone());
+        self.answer.clone()
+    }
+}
+
+/// Gives every request the same answer and remembers the requests.
+pub struct FakeNetwork {
+    answer: Result<HttpResponse, NetworkError>,
+    requests: Mutex<Vec<HttpRequest>>,
+}
+
+impl FakeNetwork {
+    /// A network that always answers with status 200 and `body`.
+    pub fn replying(body: &[u8]) -> Self {
+        Self {
+            answer: Ok(HttpResponse {
+                status: 200,
+                headers: Vec::new(),
+                body: body.to_vec(),
+            }),
+            requests: Mutex::new(Vec::new()),
+        }
+    }
+
+    /// A network that always fails with `error`.
+    pub fn failing(error: NetworkError) -> Self {
+        Self {
+            answer: Err(error),
+            requests: Mutex::new(Vec::new()),
+        }
+    }
+
+    /// The requests sent so far, in order.
+    pub fn requests(&self) -> Vec<HttpRequest> {
+        // A test that panicked while holding the lock must not hide the real failure.
+        self.requests
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+}
+
+impl Network for FakeNetwork {
+    fn send(&self, request: &HttpRequest) -> Result<HttpResponse, NetworkError> {
         self.requests
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)

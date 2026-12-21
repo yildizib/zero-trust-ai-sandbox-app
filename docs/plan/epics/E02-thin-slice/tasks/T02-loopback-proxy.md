@@ -2,9 +2,9 @@
 id: T02
 epic: E02
 title: Write the proxy with one allowed target
-status: created
-issue:
-branch:
+status: in_progress
+issue: 108
+branch: feature/108/loopback-proxy
 pr:
 ---
 ## Goal
