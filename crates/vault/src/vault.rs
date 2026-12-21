@@ -14,6 +14,7 @@ use std::fs::{self, OpenOptions};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
+use types::ProjectId;
 use zeroize::Zeroizing;
 
 use crate::codec::{Reader, Writer};
@@ -78,6 +79,11 @@ impl SecretKind {
 pub struct SecretId([u8; ID_LEN]);
 
 impl SecretId {
+    #[cfg(test)]
+    pub(crate) fn from_bytes(bytes: [u8; ID_LEN]) -> Self {
+        Self(bytes)
+    }
+
     pub fn as_bytes(&self) -> &[u8; ID_LEN] {
         &self.0
     }
@@ -89,6 +95,7 @@ pub struct Entry {
     pub id: SecretId,
     pub name: String,
     pub kind: SecretKind,
+    pub project: ProjectId,
     pub scope: String,
 }
 
@@ -364,6 +371,7 @@ impl Vault {
         &mut self,
         name: &str,
         kind: SecretKind,
+        project: ProjectId,
         scope: &str,
         value: &[u8],
     ) -> Result<SecretId, VaultError> {
@@ -375,6 +383,7 @@ impl Vault {
         plain.u8(kind.code());
         plain.blob(name.as_bytes())?;
         plain.blob(scope.as_bytes())?;
+        plain.u64(project.0);
         plain.blob(value)?;
         let plain = Zeroizing::new(plain.finish());
         let sealed = crypto::seal(
@@ -407,21 +416,35 @@ impl Vault {
                     id: SecretId(record.id),
                     name: plain.name,
                     kind: plain.kind,
+                    project: plain.project,
                     scope: plain.scope,
                 })
             })
             .collect()
     }
 
-    /// The value of a secret. Only the vault's own operations may call this; nothing hands it out.
-    #[cfg(test)]
-    pub(crate) fn value(&self, id: SecretId) -> Result<Zeroizing<Vec<u8>>, VaultError> {
+    /// The entry and the value of a secret, for the vault's own operations. Nothing outside the crate
+    /// can call this, and no public function returns what it returns.
+    pub(crate) fn lookup(&self, id: SecretId) -> Result<(Entry, Zeroizing<Vec<u8>>), VaultError> {
         let record = self
             .records
             .iter()
             .find(|record| record.id == id.0)
             .ok_or(VaultError::NoSuchSecret)?;
-        Ok(self.unseal(record)?.value)
+        let plain = self.unseal(record)?;
+        let entry = Entry {
+            id,
+            name: plain.name,
+            kind: plain.kind,
+            project: plain.project,
+            scope: plain.scope,
+        };
+        Ok((entry, plain.value))
+    }
+
+    #[cfg(test)]
+    pub(crate) fn value(&self, id: SecretId) -> Result<Zeroizing<Vec<u8>>, VaultError> {
+        Ok(self.lookup(id)?.1)
     }
 
     fn body_key(&self) -> Key {
@@ -436,6 +459,7 @@ impl Vault {
         let kind = SecretKind::from_code(reader.u8()?)?;
         let name = text(reader.blob()?)?;
         let scope = text(reader.blob()?)?;
+        let project = ProjectId(reader.u64()?);
         let value = Zeroizing::new(reader.blob()?.to_vec());
         if !reader.is_done() {
             return Err(VaultError::Damaged);
@@ -443,6 +467,7 @@ impl Vault {
         Ok(Plain {
             kind,
             name,
+            project,
             scope,
             value,
         })
@@ -526,11 +551,8 @@ impl Vault {
 struct Plain {
     kind: SecretKind,
     name: String,
+    project: ProjectId,
     scope: String,
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "E03-T04 reads the value for its operations")
-    )]
     value: Zeroizing<Vec<u8>>,
 }
 
@@ -584,7 +606,7 @@ mod tests {
     use std::path::PathBuf;
 
     use super::{
-        Header, KdfParams, PasswordSlot, Record, SecretKind, Vault, VaultError, parse,
+        Header, KdfParams, PasswordSlot, ProjectId, Record, SecretKind, Vault, VaultError, parse,
         seal_password_slot,
     };
     use crate::codec::Writer;
@@ -625,6 +647,7 @@ mod tests {
             .add(
                 "github-token-marker",
                 SecretKind::ApiKey,
+                ProjectId(1),
                 "scope-marker-one",
                 b"value-one",
             )
@@ -633,6 +656,7 @@ mod tests {
             .add(
                 "second-name-marker",
                 SecretKind::Password,
+                ProjectId(1),
                 "scope-marker-two",
                 b"value-two",
             )

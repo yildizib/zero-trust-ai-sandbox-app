@@ -30,6 +30,18 @@ pub enum VaultError {
     /// A typed recovery key is wrong in length, in a character or in its check. Nothing was decrypted.
     #[error("the recovery key was typed wrongly")]
     RecoveryKeyMistyped,
+    /// The secret is bound to another project than the one that asks.
+    #[error("this secret belongs to another project")]
+    WrongProject,
+    /// The secret is bound to another domain than the one that asks.
+    #[error("this secret is not for this domain")]
+    WrongDomain,
+    /// The secret is of a kind this operation cannot use.
+    #[error("this secret cannot be used for this operation")]
+    WrongKind,
+    /// The audit log could not be written, so the secret was not used.
+    #[error("the audit log cannot be written")]
+    AuditUnavailable,
     /// The system gave no random numbers.
     #[error("no random numbers are available")]
     NoRandomness,

@@ -2,10 +2,10 @@
 id: T04
 epic: E03
 title: Offer operations instead of secrets
-status: created
-issue:
-branch:
-pr:
+status: completed
+issue: 128
+branch: feature/128/vault-operations
+pr: 129
 ---
 ## Goal
 Other modules say what to do with a secret; they never receive it.
