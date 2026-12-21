@@ -1,1 +1,10 @@
 //! Secrets, key layers and operations that use a secret without handing it out.
+
+mod codec;
+mod crypto;
+mod error;
+mod vault;
+
+pub use crypto::KdfParams;
+pub use error::VaultError;
+pub use vault::{Entry, SecretId, SecretKind, Vault};

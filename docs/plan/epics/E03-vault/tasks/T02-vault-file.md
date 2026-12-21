@@ -2,10 +2,10 @@
 id: T02
 epic: E03
 title: Write the vault file format
-status: created
-issue:
-branch:
-pr:
+status: completed
+issue: 124
+branch: feature/124/vault-file
+pr: 125
 ---
 ## Goal
 One file holds all secrets and can be opened in more than one way.

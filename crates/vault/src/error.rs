@@ -1,0 +1,33 @@
+//! What can go wrong with a vault file.
+
+/// The error of every vault operation. A message never holds a secret, a name or a path.
+#[derive(Debug, thiserror::Error)]
+pub enum VaultError {
+    /// The file could not be read or written.
+    #[error("the vault file could not be read or written")]
+    Io(#[from] std::io::Error),
+    /// The file does not start like a vault.
+    #[error("this is not a vault file")]
+    NotAVault,
+    /// The file was written by a version this program does not know.
+    #[error("this vault file version is not supported")]
+    UnsupportedVersion(u16),
+    /// No key slot opened: the password is wrong, or the slot was changed.
+    #[error("the password is wrong or the vault file is damaged")]
+    CannotUnlock,
+    /// The vault opened, but some byte of the file is not what was written.
+    #[error("the vault file is damaged")]
+    Damaged,
+    /// There is no secret with this ID.
+    #[error("there is no such secret")]
+    NoSuchSecret,
+    /// A vault already exists at this place.
+    #[error("a vault already exists here")]
+    AlreadyExists,
+    /// A name, scope or value is larger than the format allows.
+    #[error("a value is too large")]
+    TooLarge,
+    /// The system gave no random numbers.
+    #[error("no random numbers are available")]
+    NoRandomness,
+}
