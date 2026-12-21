@@ -2,9 +2,9 @@
 id: T03
 epic: E02
 title: Write the OpenAI-compatible adapter
-status: created
-issue:
-branch:
+status: in_progress
+issue: 110
+branch: feature/110/openai-adapter
 pr:
 ---
 ## Goal

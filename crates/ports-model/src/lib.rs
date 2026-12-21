@@ -7,9 +7,11 @@ compile_error!("the `fakes` feature is for tests only: a release build must not 
 
 mod client;
 mod network;
+mod stream;
 
 #[cfg(feature = "fakes")]
 pub mod fakes;
 
 pub use client::{Message, ModelClient, ModelError, ModelReply, ModelRequest, Role};
 pub use network::{HttpRequest, HttpResponse, Method, Network, NetworkError};
+pub use stream::{StreamError, StreamEvent, ToolCall};
